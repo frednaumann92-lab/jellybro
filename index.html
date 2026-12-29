@@ -87,6 +87,29 @@
       color: #bae6fd;
     }
 
+    .powerup-bar {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .powerup-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+      color: #f8fafc;
+    }
+
     button, select, input[type="text"] {
       background: rgba(30, 41, 59, 0.85);
       color: var(--text);
@@ -142,6 +165,8 @@
       top: 78px;
       left: 16px;
       width: 300px;
+      max-height: calc(100vh - 140px);
+      overflow-y: auto;
       background: var(--panel);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -334,17 +359,12 @@
     </div>
   </div>
 
+  <div class="powerup-bar" id="powerupBar" aria-live="polite"></div>
+
   <aside class="custom-drawer open" id="customDrawer" aria-label="Customize Your JellyBro">
     <h2>Customize JellyBro</h2>
     <div class="unlock-hint" id="unlockHint">Bank runs to unlock more gear by total score.</div>
-    <div class="acc-grid" id="accGrid">
-      <button data-acc="sunglasses">Sunglasses<span class="acc-req">Starter</span></button>
-      <button data-acc="mustache">Mustache<span class="acc-req">Starter</span></button>
-      <button data-acc="bowtie">Bow Tie<span class="acc-req">500 pts</span></button>
-      <button data-acc="tophat">Top Hat<span class="acc-req">1,500 pts</span></button>
-      <button data-acc="headphones">Headphones<span class="acc-req">3,000 pts</span></button>
-      <button data-acc="crown">Crown<span class="acc-req">6,000 pts</span></button>
-    </div>
+    <div class="acc-grid" id="accGrid"></div>
     <button id="randomLookBtn">Randomize Unlocked</button>
   </aside>
 
@@ -364,7 +384,7 @@
   <div class="toast" id="unlockToast" role="status" aria-live="polite"></div>
 
   <div class="hud-bottom">
-    Drag JellyBros or bumpers · Bank runs to unlock accessories · Right-click a bumper to remove
+    Drag JellyBros or bumpers · Grab glowing powerup orbs · Bank runs to unlock accessories
   </div>
 
   <script type="module">
@@ -384,22 +404,152 @@
       measurementId: 'G-6KX942SMKP'
     };
 
-    const ACCESSORY_UNLOCKS = {
-      sunglasses: 0,
-      mustache: 0,
-      bowtie: 500,
-      tophat: 1500,
-      headphones: 3000,
-      crown: 6000
-    };
+    // Data-driven Accessories Registry: add new items here to auto-wire UI, unlocks, toasts, and rendering.
+    const ACCESSORIES = [
+      {
+        id: 'sunglasses',
+        label: 'Sunglasses',
+        unlock: 0,
+        starterOn: true,
+        draw(ctx, r) {
+          ctx.fillStyle = '#09090b'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.2;
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.roundRect(side * r * 0.28 - r * 0.24, -r * 0.22, r * 0.48, r * 0.34, 8);
+            ctx.fill(); ctx.stroke();
+          }
+          ctx.fillRect(-r * 0.08, -r * 0.14, r * 0.16, r * 0.07);
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.fillRect(-r * 0.44, -r * 0.16, r * 0.1, r * 0.2);
+          ctx.fillRect(r * 0.12, -r * 0.16, r * 0.1, r * 0.2);
+        }
+      },
+      {
+        id: 'mustache',
+        label: 'Mustache',
+        unlock: 0,
+        starterOn: true,
+        draw(ctx, r) {
+          ctx.fillStyle = '#1e1b18';
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.22);
+          ctx.bezierCurveTo(-r * 0.18, r * 0.1, -r * 0.42, r * 0.22, -r * 0.46, r * 0.38);
+          ctx.bezierCurveTo(-r * 0.28, r * 0.4, -r * 0.1, r * 0.32, 0, r * 0.28);
+          ctx.bezierCurveTo(r * 0.1, r * 0.32, r * 0.28, r * 0.4, r * 0.46, r * 0.38);
+          ctx.bezierCurveTo(r * 0.42, r * 0.22, r * 0.18, r * 0.1, 0, r * 0.22);
+          ctx.fill();
+        }
+      },
+      {
+        id: 'bowtie',
+        label: 'Bow Tie',
+        unlock: 500,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#e11d48'; ctx.strokeStyle = '#881337'; ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.68); ctx.lineTo(-r * 0.34, r * 0.52); ctx.lineTo(-r * 0.34, r * 0.84); ctx.closePath();
+          ctx.moveTo(0, r * 0.68); ctx.lineTo(r * 0.34, r * 0.52); ctx.lineTo(r * 0.34, r * 0.84); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, r * 0.68, r * 0.09, 0, Math.PI * 2); ctx.fillStyle = '#fb7185'; ctx.fill();
+        }
+      },
+      {
+        id: 'tophat',
+        label: 'Top Hat',
+        unlock: 1500,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(-r * 0.68, -r * 0.95, r * 1.36, r * 0.16, 6); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(-r * 0.44, -r * 1.62, r * 0.88, r * 0.72, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e11d48'; ctx.fillRect(-r * 0.44, -r * 1.12, r * 0.88, r * 0.14);
+        }
+      },
+      {
+        id: 'monocle',
+        label: 'Monocle',
+        unlock: 2200,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(r * 0.28, -r * 0.05, r * 0.22, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(r * 0.47, r * 0.1); ctx.quadraticCurveTo(r * 0.58, r * 0.38, r * 0.48, r * 0.7); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.beginPath(); ctx.arc(r * 0.22, -r * 0.11, r * 0.07, 0, Math.PI * 2); ctx.fill();
+        }
+      },
+      {
+        id: 'headphones',
+        label: 'Headphones',
+        unlock: 3000,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = r * 0.14;
+          ctx.beginPath(); ctx.arc(0, -r * 0.06, r * 0.96, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+          for (const side of [-1, 1]) {
+            ctx.beginPath(); ctx.roundRect(side * r * 0.88 - r * 0.14, -r * 0.26, r * 0.28, r * 0.54, 9); ctx.fill(); ctx.stroke();
+          }
+        }
+      },
+      {
+        id: 'halo',
+        label: 'Halo',
+        unlock: 4200,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.save();
+          ctx.strokeStyle = '#fde047';
+          ctx.shadowColor = 'rgba(253, 224, 71, 0.75)';
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = Math.max(3, r * 0.09);
+          ctx.beginPath();
+          ctx.ellipse(0, -r * 1.18, r * 0.52, r * 0.14, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      },
+      {
+        id: 'wizard',
+        label: 'Wizard Hat',
+        unlock: 5200,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#312e81'; ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(0, -r * 0.86, r * 0.72, r * 0.15, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.44, -r * 0.86);
+          ctx.lineTo(r * 0.08, -r * 1.88);
+          ctx.lineTo(r * 0.44, -r * 0.86);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath(); ctx.arc(r * 0.04, -r * 1.32, r * 0.07, 0, Math.PI * 2); ctx.fill();
+        }
+      },
+      {
+        id: 'crown',
+        label: 'Crown',
+        unlock: 6000,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.48, -r * 0.82); ctx.lineTo(-r * 0.54, -r * 1.32); ctx.lineTo(-r * 0.2, -r * 1.04);
+          ctx.lineTo(0, -r * 1.42); ctx.lineTo(r * 0.2, -r * 1.04); ctx.lineTo(r * 0.54, -r * 1.32); ctx.lineTo(r * 0.48, -r * 0.82);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+      }
+    ];
 
-    const ACCESSORY_LABELS = {
-      sunglasses: 'Sunglasses',
-      mustache: 'Mustache',
-      bowtie: 'Bow Tie',
-      tophat: 'Top Hat',
-      headphones: 'Headphones',
-      crown: 'Crown'
+    // Arena Powerups Registry
+    const POWERUPS = {
+      magnet: { label: 'Hoop Magnet', short: 'MAGNET', color: '#38bdf8', durationMs: 9000 },
+      jumbo:  { label: 'Mega Bro',    short: 'MEGA',   color: '#a855f7', durationMs: 8000 },
+      double: { label: '2x Combo',    short: '2X',     color: '#fbbf24', durationMs: 10000 }
     };
 
     const PLAYER_ID_KEY = 'jellybro_player_id_v1';
@@ -422,6 +572,8 @@
     const myTotalBadge = document.getElementById('myTotalBadge');
     const unlockHint = document.getElementById('unlockHint');
     const unlockToast = document.getElementById('unlockToast');
+    const accGrid = document.getElementById('accGrid');
+    const powerupBar = document.getElementById('powerupBar');
 
     let toastTimer = null;
     function showToast(message) {
@@ -431,6 +583,28 @@
       toastTimer = setTimeout(() => {
         unlockToast.classList.remove('show');
       }, 3400);
+    }
+
+    // Build accessory buttons dynamically from ACCESSORIES registry
+    function buildAccessoryButtons() {
+      accGrid.innerHTML = '';
+      for (const acc of ACCESSORIES) {
+        const btn = document.createElement('button');
+        btn.dataset.acc = acc.id;
+        btn.textContent = acc.label;
+        const req = document.createElement('span');
+        req.className = 'acc-req';
+        req.textContent = acc.unlock === 0 ? 'Starter' : `${acc.unlock.toLocaleString()} pts`;
+        btn.appendChild(req);
+        btn.addEventListener('click', () => {
+          if (!isUnlocked(acc.id)) return;
+          userLook.accessories[acc.id] = !userLook.accessories[acc.id];
+          saveLook();
+          syncLookUI();
+          playBloop(9, 44, 'sine');
+        });
+        accGrid.appendChild(btn);
+      }
     }
 
     usernameInput.value = localStorage.getItem(USER_KEY) || '';
@@ -459,17 +633,7 @@
       amber:  { core: '#fbbf24', deep: '#d97706', glow: '251, 191, 36',  hi: '#fef3c7' }
     };
 
-    const defaultLook = {
-      preset: 'jelly',
-      accessories: {
-        sunglasses: true,
-        mustache: true,
-        bowtie: false,
-        tophat: false,
-        headphones: false,
-        crown: false
-      }
-    };
+    const defaultAccessories = Object.fromEntries(ACCESSORIES.map(a => [a.id, !!a.starterOn]));
 
     function loadLook() {
       try {
@@ -477,11 +641,11 @@
         if (saved && saved.accessories) {
           return {
             preset: PRESETS[saved.preset] ? saved.preset : 'jelly',
-            accessories: { ...defaultLook.accessories, ...saved.accessories }
+            accessories: { ...defaultAccessories, ...saved.accessories }
           };
         }
       } catch (_) {}
-      return { preset: defaultLook.preset, accessories: { ...defaultLook.accessories } };
+      return { preset: 'jelly', accessories: { ...defaultAccessories } };
     }
 
     const userLook = loadLook();
@@ -507,25 +671,32 @@
       particles: [],
       ripples: [],
       decals: [],
+      orbs: [],
+      nextOrbSpawn: 0,
+      activePowerups: {},
       hoop: { x: 0, y: 0, r: 58, angle: 0, flash: 0 }
     };
 
     let boardEntries = [];
     let myTotalScore = 0;
 
-    function isUnlockedForScore(key, score) {
-      return score >= (ACCESSORY_UNLOCKS[key] ?? 0);
+    function getUnlockReq(id) {
+      return ACCESSORIES.find(a => a.id === id)?.unlock ?? 0;
     }
 
-    function isUnlocked(key) {
-      return isUnlockedForScore(key, myTotalScore);
+    function isUnlocked(id) {
+      return myTotalScore >= getUnlockReq(id);
+    }
+
+    function isPowerupActive(key, now = performance.now()) {
+      return (state.activePowerups[key] || 0) > now;
     }
 
     function notifyNewlyUnlocked(previousScore, newScore) {
-      const newlyUnlocked = Object.entries(ACCESSORY_UNLOCKS)
-        .filter(([key, req]) => req > 0 && previousScore < req && newScore >= req)
-        .sort((a, b) => a[1] - b[1])
-        .map(([key]) => ACCESSORY_LABELS[key] || key);
+      const newlyUnlocked = ACCESSORIES
+        .filter(a => a.unlock > 0 && previousScore < a.unlock && newScore >= a.unlock)
+        .sort((a, b) => a.unlock - b.unlock)
+        .map(a => a.label);
 
       if (newlyUnlocked.length > 0) {
         showToast(`Unlocked: ${newlyUnlocked.join(', ')}!`);
@@ -535,9 +706,9 @@
 
     function enforceUnlockedAccessories() {
       let changed = false;
-      for (const key of Object.keys(userLook.accessories)) {
-        if (!isUnlocked(key) && userLook.accessories[key]) {
-          userLook.accessories[key] = false;
+      for (const acc of ACCESSORIES) {
+        if (!isUnlocked(acc.id) && userLook.accessories[acc.id]) {
+          userLook.accessories[acc.id] = false;
           changed = true;
         }
       }
@@ -545,13 +716,12 @@
     }
 
     function getNextUnlockText() {
-      const upcoming = Object.entries(ACCESSORY_UNLOCKS)
-        .filter(([key, req]) => myTotalScore < req)
-        .sort((a, b) => a[1] - b[1]);
+      const upcoming = ACCESSORIES
+        .filter(a => myTotalScore < a.unlock)
+        .sort((a, b) => a.unlock - b.unlock);
       if (upcoming.length === 0) return 'All accessories unlocked!';
-      const [key, req] = upcoming[0];
-      const label = ACCESSORY_LABELS[key] || key;
-      return `Next unlock: ${label} at ${req.toLocaleString()} pts (${Math.max(0, req - myTotalScore).toLocaleString()} to go)`;
+      const next = upcoming[0];
+      return `Next unlock: ${next.label} at ${next.unlock.toLocaleString()} pts (${Math.max(0, next.unlock - myTotalScore).toLocaleString()} to go)`;
     }
 
     function sanitizeName(raw) {
@@ -564,13 +734,26 @@
       state.preset = PRESETS[userLook.preset] || PRESETS.jelly;
       unlockHint.textContent = getNextUnlockText();
 
-      document.querySelectorAll('#accGrid button').forEach(btn => {
+      accGrid.querySelectorAll('button').forEach(btn => {
         const key = btn.dataset.acc;
         const unlocked = isUnlocked(key);
         btn.disabled = !unlocked;
         btn.classList.toggle('locked', !unlocked);
         btn.classList.toggle('active', unlocked && !!userLook.accessories[key]);
       });
+    }
+
+    function updatePowerupBar(now) {
+      const activeKeys = Object.keys(POWERUPS).filter(k => isPowerupActive(k, now));
+      if (activeKeys.length === 0) {
+        if (powerupBar.childElementCount > 0) powerupBar.innerHTML = '';
+        return;
+      }
+      powerupBar.innerHTML = activeKeys.map(k => {
+        const p = POWERUPS[k];
+        const secs = Math.max(0.1, (state.activePowerups[k] - now) / 1000).toFixed(1);
+        return `<span class="powerup-pill" style="border-color:${p.color};color:${p.color}">${p.label} · ${secs}s</span>`;
+      }).join('');
     }
 
     function renderBoard() {
@@ -771,13 +954,22 @@
       state.hoop.y = bestY;
     }
 
+    function spawnPowerupOrb() {
+      const keys = Object.keys(POWERUPS);
+      const type = keys[Math.floor(Math.random() * keys.length)];
+      const pad = 140;
+      const x = pad + Math.random() * Math.max(100, state.width - pad * 2);
+      const y = pad + Math.random() * Math.max(100, state.height - pad * 2);
+      state.orbs.push({ type, x, y, r: 22, pulse: Math.random() * Math.PI * 2, life: 14000, born: performance.now() });
+    }
+
     function createIsland(x, y, radius = 64) {
       const nodeCount = 18;
       const nodes = Array.from({ length: nodeCount }, (_, i) => {
         const angle = (i / nodeCount) * Math.PI * 2;
         return { angle, r: radius, vr: 0, x: x + Math.cos(angle) * radius, y: y + Math.sin(angle) * radius };
       });
-      return { x, y, vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2, radius, nodes, trail: [], blinkTimer: 120 + Math.random() * 180, blink: 0, scoredCooldown: 0 };
+      return { x, y, vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2, baseRadius: radius, radius, nodes, trail: [], blinkTimer: 120 + Math.random() * 180, blink: 0, scoredCooldown: 0 };
     }
 
     function spawnParticles(x, y, count, speedScale = 1) {
@@ -792,7 +984,8 @@
     function addDecal(x, y) { state.decals.push({ x, y, r: 16, alpha: 0.45 }); if (state.decals.length > 24) state.decals.shift(); }
 
     function updateScoreHud() {
-      document.getElementById('scoreHud').textContent = `Run: ${state.runScore} · Combo: x${state.combo}`;
+      const mult = isPowerupActive('double') ? ' (2x!)' : '';
+      document.getElementById('scoreHud').textContent = `Run: ${state.runScore} · Combo: x${state.combo}${mult}`;
     }
 
     function initWorld() {
@@ -804,10 +997,14 @@
       state.particles = [];
       state.ripples = [];
       state.decals = [];
+      state.orbs = [];
+      state.activePowerups = {};
+      state.nextOrbSpawn = performance.now() + 4500;
       state.runScore = 0;
       state.combo = 1;
       placeHoop(true);
       updateScoreHud();
+      updatePowerupBar(performance.now());
     }
 
     function dentIsland(isl, angle, amount) {
@@ -818,75 +1015,42 @@
     }
 
     function drawAccessories(isl, acc) {
-      const r = isl.radius;
       ctx.save();
       ctx.translate(isl.x, isl.y);
-
-      if (acc.headphones && isUnlocked('headphones')) {
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = r * 0.14;
-        ctx.beginPath(); ctx.arc(0, -r * 0.06, r * 0.96, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
-        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
-        for (const side of [-1, 1]) {
-          ctx.beginPath(); ctx.roundRect(side * r * 0.88 - r * 0.14, -r * 0.26, r * 0.28, r * 0.54, 9); ctx.fill(); ctx.stroke();
+      for (const item of ACCESSORIES) {
+        if (acc[item.id] && isUnlocked(item.id)) {
+          item.draw(ctx, isl.radius);
         }
       }
-
-      if (acc.tophat && isUnlocked('tophat')) {
-        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(-r * 0.68, -r * 0.95, r * 1.36, r * 0.16, 6); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(-r * 0.44, -r * 1.62, r * 0.88, r * 0.72, 6); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#e11d48'; ctx.fillRect(-r * 0.44, -r * 1.12, r * 0.88, r * 0.14);
-      }
-
-      if (acc.crown && isUnlocked('crown')) {
-        ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.48, -r * 0.82); ctx.lineTo(-r * 0.54, -r * 1.32); ctx.lineTo(-r * 0.2, -r * 1.04);
-        ctx.lineTo(0, -r * 1.42); ctx.lineTo(r * 0.2, -r * 1.04); ctx.lineTo(r * 0.54, -r * 1.32); ctx.lineTo(r * 0.48, -r * 0.82);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-      }
-
-      if (acc.sunglasses && isUnlocked('sunglasses')) {
-        ctx.fillStyle = '#09090b'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.2;
-        for (const side of [-1, 1]) {
-          ctx.beginPath(); ctx.roundRect(side * r * 0.28 - r * 0.24, -r * 0.22, r * 0.48, r * 0.34, 8); ctx.fill(); ctx.stroke();
-        }
-        ctx.fillRect(-r * 0.08, -r * 0.14, r * 0.16, r * 0.07);
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        ctx.fillRect(-r * 0.44, -r * 0.16, r * 0.1, r * 0.2);
-        ctx.fillRect(r * 0.12, -r * 0.16, r * 0.1, r * 0.2);
-      }
-
-      if (acc.mustache && isUnlocked('mustache')) {
-        ctx.fillStyle = '#1e1b18';
-        ctx.beginPath();
-        ctx.moveTo(0, r * 0.22);
-        ctx.bezierCurveTo(-r * 0.18, r * 0.1, -r * 0.42, r * 0.22, -r * 0.46, r * 0.38);
-        ctx.bezierCurveTo(-r * 0.28, r * 0.4, -r * 0.1, r * 0.32, 0, r * 0.28);
-        ctx.bezierCurveTo(r * 0.1, r * 0.32, r * 0.28, r * 0.4, r * 0.46, r * 0.38);
-        ctx.bezierCurveTo(r * 0.42, r * 0.22, r * 0.18, r * 0.1, 0, r * 0.22);
-        ctx.fill();
-      }
-
-      if (acc.bowtie && isUnlocked('bowtie')) {
-        ctx.fillStyle = '#e11d48'; ctx.strokeStyle = '#881337'; ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(0, r * 0.68); ctx.lineTo(-r * 0.34, r * 0.52); ctx.lineTo(-r * 0.34, r * 0.84); ctx.closePath();
-        ctx.moveTo(0, r * 0.68); ctx.lineTo(r * 0.34, r * 0.52); ctx.lineTo(r * 0.34, r * 0.84); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, r * 0.68, r * 0.09, 0, Math.PI * 2); ctx.fillStyle = '#fb7185'; ctx.fill();
-      }
-
       ctx.restore();
     }
 
     function stepPhysics() {
+      const now = performance.now();
       const { width, height, pointer, stiffness, damping, gravity, cursorMode } = state;
-      state.hoop.angle += 0.012;
+      const magnetActive = isPowerupActive('magnet', now);
+      const jumboActive = isPowerupActive('jumbo', now);
+      const doubleActive = isPowerupActive('double', now);
+
+      if (state.orbs.length < 2 && now >= state.nextOrbSpawn) {
+        spawnPowerupOrb();
+        state.nextOrbSpawn = now + 7000 + Math.random() * 5000;
+      }
+
+      for (let i = state.orbs.length - 1; i >= 0; i--) {
+        const orb = state.orbs[i];
+        orb.pulse += 0.06;
+        if (now - orb.born > orb.life) state.orbs.splice(i, 1);
+      }
+
+      state.hoop.angle += magnetActive ? 0.04 : 0.012;
       state.hoop.flash = Math.max(0, state.hoop.flash - 0.04);
       for (const b of state.bumpers) b.pulse = Math.max(0, b.pulse - 0.08);
 
       for (const isl of state.islands) {
+        const targetRadius = isl.baseRadius * (jumboActive ? 1.35 : 1);
+        isl.radius += (targetRadius - isl.radius) * 0.08;
+
         if (isl.scoredCooldown > 0) isl.scoredCooldown--;
         isl.blinkTimer--;
         if (isl.blinkTimer <= 0) { isl.blink = 1; isl.blinkTimer = 140 + Math.random() * 220; }
@@ -895,12 +1059,21 @@
         if (pointer.dragIsland === isl) {
           isl.vx = (pointer.x + pointer.offsetX - isl.x) * 0.28;
           isl.vy = (pointer.y + pointer.offsetY - isl.y) * 0.28;
-        } else if (cursorMode !== 'grab' && pointer.x > -1000 && !pointer.dragBumper) {
-          const dx = pointer.x - isl.x, dy = pointer.y - isl.y, dist = Math.hypot(dx, dy) || 1;
-          if (dist < 280) {
-            const force = ((280 - dist) / 280) * 0.85 * (cursorMode === 'attract' ? 1 : -1);
-            isl.vx += (dx / dist) * force;
-            isl.vy += (dy / dist) * force;
+        } else {
+          if (cursorMode !== 'grab' && pointer.x > -1000 && !pointer.dragBumper) {
+            const dx = pointer.x - isl.x, dy = pointer.y - isl.y, dist = Math.hypot(dx, dy) || 1;
+            if (dist < 280) {
+              const force = ((280 - dist) / 280) * 0.85 * (cursorMode === 'attract' ? 1 : -1);
+              isl.vx += (dx / dist) * force;
+              isl.vy += (dy / dist) * force;
+            }
+          }
+          if (magnetActive) {
+            const dx = state.hoop.x - isl.x, dy = state.hoop.y - isl.y, dist = Math.hypot(dx, dy) || 1;
+            if (dist > 12) {
+              isl.vx += (dx / dist) * 0.28;
+              isl.vy += (dy / dist) * 0.28;
+            }
           }
         }
 
@@ -929,12 +1102,26 @@
           }
         }
 
+        // Powerup orb pickups
+        for (let i = state.orbs.length - 1; i >= 0; i--) {
+          const orb = state.orbs[i];
+          if (Math.hypot(isl.x - orb.x, isl.y - orb.y) < isl.radius + orb.r) {
+            const spec = POWERUPS[orb.type];
+            state.activePowerups[orb.type] = now + spec.durationMs;
+            state.orbs.splice(i, 1);
+            addRipple(orb.x, orb.y, 130);
+            spawnParticles(orb.x, orb.y, 16, 1.25);
+            playBloop(15, 28, 'sine');
+            showToast(`Powerup: ${spec.label}!`);
+            updateScoreHud();
+          }
+        }
+
         const speed = Math.hypot(isl.vx, isl.vy);
-        if (Math.hypot(isl.x - state.hoop.x, isl.y - state.hoop.y) < state.hoop.r * 0.72 && isl.scoredCooldown === 0 && speed > 2.2) {
-          const now = performance.now();
+        if (Math.hypot(isl.x - state.hoop.x, isl.y - state.hoop.y) < state.hoop.r * 0.72 + (jumboActive ? 14 : 0) && isl.scoredCooldown === 0 && speed > 2.2) {
           state.combo = now - state.lastScoreTime < 4500 ? Math.min(8, state.combo + 1) : 1;
           state.lastScoreTime = now;
-          state.runScore += 100 * state.combo;
+          state.runScore += 100 * state.combo * (doubleActive ? 2 : 1);
           isl.scoredCooldown = 45;
           state.hoop.flash = 1;
           addRipple(state.hoop.x, state.hoop.y, 210);
@@ -961,6 +1148,7 @@
       for (let i = state.ripples.length - 1; i >= 0; i--) { const r = state.ripples[i]; r.r += (r.maxR - r.r) * 0.08 + 2.2; r.alpha *= 0.94; if (r.alpha < 0.02) state.ripples.splice(i, 1); }
       for (let i = state.decals.length - 1; i >= 0; i--) { state.decals[i].alpha -= 0.004; if (state.decals[i].alpha <= 0) state.decals.splice(i, 1); }
       for (let i = state.particles.length - 1; i >= 0; i--) { const p = state.particles[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.95; p.vy *= 0.95; p.life -= p.decay; if (p.life <= 0) state.particles.splice(i, 1); }
+      updatePowerupBar(now);
     }
 
     function draw() {
@@ -974,6 +1162,29 @@
       ctx.beginPath(); ctx.arc(0, 0, h.r, 0, Math.PI * 2);
       ctx.strokeStyle = h.flash > 0.05 ? `rgba(255,255,255,${0.4 + h.flash * 0.6})` : `rgba(${p.glow}, 0.78)`;
       ctx.lineWidth = 5 + h.flash * 8; ctx.setLineDash([14, 10]); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+
+      for (const orb of state.orbs) {
+        const spec = POWERUPS[orb.type];
+        const bob = Math.sin(orb.pulse) * 4;
+        ctx.save();
+        ctx.translate(orb.x, orb.y + bob);
+        ctx.shadowColor = spec.color;
+        ctx.shadowBlur = 20;
+        ctx.beginPath();
+        ctx.arc(0, 0, orb.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = spec.color;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = spec.color;
+        ctx.font = '800 9px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(spec.short, 0, 0.5);
+        ctx.restore();
+      }
 
       for (const b of state.bumpers) {
         const isDragged = state.pointer.dragBumper === b;
@@ -1054,22 +1265,11 @@
       e.currentTarget.classList.toggle('active', open);
     });
 
-    document.querySelectorAll('#accGrid button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.acc;
-        if (!isUnlocked(key)) return;
-        userLook.accessories[key] = !userLook.accessories[key];
-        saveLook();
-        syncLookUI();
-        playBloop(9, 44, 'sine');
-      });
-    });
-
     document.getElementById('randomLookBtn').addEventListener('click', () => {
       const presetKeys = Object.keys(PRESETS);
       userLook.preset = presetKeys[Math.floor(Math.random() * presetKeys.length)];
-      for (const k of Object.keys(userLook.accessories)) {
-        userLook.accessories[k] = isUnlocked(k) && Math.random() > 0.55;
+      for (const acc of ACCESSORIES) {
+        userLook.accessories[acc.id] = isUnlocked(acc.id) && Math.random() > 0.55;
       }
       saveLook();
       syncLookUI();
@@ -1098,6 +1298,7 @@
     window.addEventListener('keydown', (e) => { if (document.activeElement === usernameInput) return; if (e.key === 'r' || e.key === 'R') scramble(); });
     window.addEventListener('resize', resize);
 
+    buildAccessoryButtons();
     syncLookUI();
     resize();
     initWorld();
