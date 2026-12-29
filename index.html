@@ -406,7 +406,7 @@
 
     // Data-driven Accessories Registry: add new items here to auto-wire UI, unlocks, toasts, and rendering.
     const ACCESSORIES = [
-      {
+    {
         id: 'sunglasses',
         label: 'Sunglasses',
         unlock: 0,
@@ -441,6 +441,39 @@
         }
       },
       {
+        id: 'cigar',
+        label: 'Cigar',
+        unlock: 250,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.save();
+          ctx.translate(r * 0.14, r * 0.36);
+          ctx.rotate(0.22);
+          ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(0, -r * 0.07, r * 0.62, r * 0.14, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(r * 0.16, -r * 0.07, r * 0.08, r * 0.14);
+          ctx.fillStyle = '#94a3b8'; ctx.fillRect(r * 0.54, -r * 0.065, r * 0.08, r * 0.13);
+          ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(r * 0.62, 0, r * 0.055, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.38)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(r * 0.64, -r * 0.08); ctx.quadraticCurveTo(r * 0.78, -r * 0.28, r * 0.66, -r * 0.48); ctx.stroke();
+          ctx.restore();
+        }
+      },
+      {
+        id: 'propeller',
+        label: 'Propeller Cap',
+        unlock: 400,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, -r * 0.74, r * 0.52, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(0, -r * 0.74, r * 0.52, Math.PI * 1.28, Math.PI * 1.72); ctx.lineTo(0, -r * 0.74); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(-r * 0.04, -r * 1.44, r * 0.08, r * 0.2);
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.ellipse(0, -r * 1.45, r * 0.46, r * 0.06, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      },
+      {
         id: 'bowtie',
         label: 'Bow Tie',
         unlock: 500,
@@ -452,6 +485,65 @@
           ctx.moveTo(0, r * 0.68); ctx.lineTo(r * 0.34, r * 0.52); ctx.lineTo(r * 0.34, r * 0.84); ctx.closePath();
           ctx.fill(); ctx.stroke();
           ctx.beginPath(); ctx.arc(0, r * 0.68, r * 0.09, 0, Math.PI * 2); ctx.fillStyle = '#fb7185'; ctx.fill();
+        }
+      },
+      {
+        id: 'headband',
+        label: 'Sweatband',
+        unlock: 650,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.roundRect(-r * 0.76, -r * 0.52, r * 1.52, r * 0.18, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(-r * 0.72, -r * 0.45, r * 1.44, r * 0.05);
+        }
+      },
+      {
+        id: 'eyepatch',
+        label: 'Eyepatch',
+        unlock: 800,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.strokeStyle = '#09090b'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-r * 0.74, -r * 0.46); ctx.lineTo(r * 0.74, r * 0.16); ctx.stroke();
+          ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(-r * 0.28, -r * 0.06, r * 0.22, 0, Math.PI * 2); ctx.fill();
+        }
+      },
+      {
+        id: 'catears',
+        label: 'Cat Ears',
+        unlock: 1000,
+        starterOn: false,
+        draw(ctx, r) {
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(side * r * 0.24, -r * 0.78); ctx.lineTo(side * r * 0.62, -r * 1.32); ctx.lineTo(side * r * 0.72, -r * 0.62); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#f472b6';
+            ctx.beginPath(); ctx.moveTo(side * r * 0.34, -r * 0.8); ctx.lineTo(side * r * 0.58, -r * 1.16); ctx.lineTo(side * r * 0.62, -r * 0.7); ctx.closePath(); ctx.fill();
+          }
+        }
+      },
+      {
+        id: 'partyhat',
+        label: 'Party Hat',
+        unlock: 1200,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#ec4899'; ctx.strokeStyle = '#831843'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-r * 0.36, -r * 0.82); ctx.lineTo(0, -r * 1.66); ctx.lineTo(r * 0.36, -r * 0.82); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, -r * 1.7, r * 0.11, 0, Math.PI * 2); ctx.fill();
+        }
+      },
+      {
+        id: 'snorkel',
+        label: 'Snorkel',
+        unlock: 1400,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.strokeStyle = '#f97316'; ctx.lineWidth = r * 0.11; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(r * 0.12, r * 0.36); ctx.quadraticCurveTo(r * 0.82, r * 0.38, r * 0.82, -r * 0.85); ctx.stroke();
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.35)'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(-r * 0.56, -r * 0.26, r * 1.12, r * 0.42, 12); ctx.fill(); ctx.stroke();
         }
       },
       {
@@ -467,6 +559,31 @@
         }
       },
       {
+        id: 'cowboy',
+        label: 'Cowboy Hat',
+        unlock: 1750,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-r * 0.92, -r * 0.88); ctx.quadraticCurveTo(0, -r * 0.66, r * 0.92, -r * 0.88); ctx.quadraticCurveTo(0, -r * 0.82, -r * 0.92, -r * 0.88); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(-r * 0.44, -r * 1.38, r * 0.88, r * 0.56, 12); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#d97706'; ctx.fillRect(-r * 0.44, -r * 0.96, r * 0.88, r * 0.1);
+        }
+      },
+      {
+        id: 'nerdglasses',
+        label: 'Nerd Glasses',
+        unlock: 2000,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.18)'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
+          for (const side of [-1, 1]) {
+            ctx.beginPath(); ctx.roundRect(side * r * 0.28 - r * 0.23, -r * 0.23, r * 0.46, r * 0.36, 6); ctx.fill(); ctx.stroke();
+          }
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(-r * 0.08, -r * 0.14, r * 0.16, r * 0.1);
+        }
+      },
+      {
         id: 'monocle',
         label: 'Monocle',
         unlock: 2200,
@@ -475,8 +592,46 @@
           ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.6;
           ctx.beginPath(); ctx.arc(r * 0.28, -r * 0.05, r * 0.22, 0, Math.PI * 2); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(r * 0.47, r * 0.1); ctx.quadraticCurveTo(r * 0.58, r * 0.38, r * 0.48, r * 0.7); ctx.stroke();
-          ctx.fillStyle = 'rgba(255,255,255,0.22)';
-          ctx.beginPath(); ctx.arc(r * 0.22, -r * 0.11, r * 0.07, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.arc(r * 0.22, -r * 0.11, r * 0.07, 0, Math.PI * 2); ctx.fill();
+        }
+      },
+      {
+        id: 'devilhorns',
+        label: 'Devil Horns',
+        unlock: 2400,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
+          for (const side of [-1, 1]) {
+            ctx.beginPath(); ctx.moveTo(side * r * 0.28, -r * 0.82); ctx.quadraticCurveTo(side * r * 0.72, -r * 1.15, side * r * 0.56, -r * 1.48); ctx.quadraticCurveTo(side * r * 0.44, -r * 1.08, side * r * 0.54, -r * 0.72); ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+        }
+      },
+      {
+        id: 'chefhat',
+        label: 'Chef Toque',
+        unlock: 2650,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(-r * 0.44, -r * 1.12, r * 0.88, r * 0.34, 5); ctx.fill(); ctx.stroke();
+          for (const [cx, cy, cr] of [[-0.32, -1.24, 0.26], [0, -1.34, 0.3], [0.32, -1.24, 0.26]]) {
+            ctx.beginPath(); ctx.arc(r * cx, r * cy, r * cr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+        }
+      },
+      {
+        id: 'viking',
+        label: 'Viking Helm',
+        unlock: 2850,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
+          for (const side of [-1, 1]) {
+            ctx.beginPath(); ctx.moveTo(side * r * 0.52, -r * 0.74); ctx.quadraticCurveTo(side * r * 1.12, -r * 0.92, side * r * 0.96, -r * 1.44); ctx.quadraticCurveTo(side * r * 0.82, -r * 0.98, side * r * 0.46, -r * 0.94); ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+          ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#334155';
+          ctx.beginPath(); ctx.arc(0, -r * 0.68, r * 0.62, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
         }
       },
       {
@@ -494,20 +649,88 @@
         }
       },
       {
+        id: 'sprout',
+        label: 'Leaf Sprout',
+        unlock: 3250,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.84); ctx.quadraticCurveTo(r * 0.06, -r * 1.24, 0, -r * 1.38); ctx.stroke();
+          ctx.fillStyle = '#22c55e';
+          for (const side of [-1, 1]) {
+            ctx.beginPath(); ctx.ellipse(side * r * 0.22, -r * 1.34, r * 0.22, r * 0.1, side * -0.35, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      },
+      {
+        id: 'visor',
+        label: 'Cyber Visor',
+        unlock: 3500,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.72)'; ctx.strokeStyle = '#ecfeff'; ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 14; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(-r * 0.64, -r * 0.2, r * 1.28, r * 0.28, 10); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+      },
+      {
+        id: 'necktie',
+        label: 'Power Tie',
+        unlock: 3800,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(-r * 0.1, r * 0.56); ctx.lineTo(r * 0.1, r * 0.56); ctx.lineTo(r * 0.16, r * 1.08); ctx.lineTo(0, r * 1.24); ctx.lineTo(-r * 0.16, r * 1.08); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+      },
+      {
+        id: 'antennae',
+        label: 'Alien Feelers',
+        unlock: 4000,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.fillStyle = '#bbf7d0';
+          for (const side of [-1, 1]) {
+            ctx.beginPath(); ctx.moveTo(side * r * 0.24, -r * 0.84); ctx.quadraticCurveTo(side * r * 0.44, -r * 1.26, side * r * 0.36, -r * 1.48); ctx.stroke();
+            ctx.beginPath(); ctx.arc(side * r * 0.36, -r * 1.48, r * 0.09, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      },
+      {
         id: 'halo',
         label: 'Halo',
         unlock: 4200,
         starterOn: false,
         draw(ctx, r) {
           ctx.save();
-          ctx.strokeStyle = '#fde047';
-          ctx.shadowColor = 'rgba(253, 224, 71, 0.75)';
-          ctx.shadowBlur = 12;
-          ctx.lineWidth = Math.max(3, r * 0.09);
-          ctx.beginPath();
-          ctx.ellipse(0, -r * 1.18, r * 0.52, r * 0.14, 0, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.strokeStyle = '#fde047'; ctx.shadowColor = 'rgba(253, 224, 71, 0.75)'; ctx.shadowBlur = 12; ctx.lineWidth = Math.max(3, r * 0.09);
+          ctx.beginPath(); ctx.ellipse(0, -r * 1.18, r * 0.52, r * 0.14, 0, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
+        }
+      },
+      {
+        id: 'piratehat',
+        label: 'Pirate Tricorne',
+        unlock: 4500,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#18181b'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-r * 0.86, -r * 0.78); ctx.quadraticCurveTo(0, -r * 1.48, r * 0.86, -r * 0.78); ctx.quadraticCurveTo(0, -r * 0.94, -r * 0.86, -r * 0.78); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(0, -r * 1.02, r * 0.1, 0, Math.PI * 2); ctx.fill();
+        }
+      },
+      {
+        id: 'bunnyears',
+        label: 'Bunny Ears',
+        unlock: 4800,
+        starterOn: false,
+        draw(ctx, r) {
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(side * r * 0.28, -r * 1.28, r * 0.15, r * 0.46, side * 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#f9a8d4'; ctx.beginPath(); ctx.ellipse(side * r * 0.28, -r * 1.28, r * 0.07, r * 0.32, side * 0.14, 0, Math.PI * 2); ctx.fill();
+          }
         }
       },
       {
@@ -517,17 +740,20 @@
         starterOn: false,
         draw(ctx, r) {
           ctx.fillStyle = '#312e81'; ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.ellipse(0, -r * 0.86, r * 0.72, r * 0.15, 0, 0, Math.PI * 2);
-          ctx.fill(); ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(-r * 0.44, -r * 0.86);
-          ctx.lineTo(r * 0.08, -r * 1.88);
-          ctx.lineTo(r * 0.44, -r * 0.86);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fbbf24';
-          ctx.beginPath(); ctx.arc(r * 0.04, -r * 1.32, r * 0.07, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(0, -r * 0.86, r * 0.72, r * 0.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-r * 0.44, -r * 0.86); ctx.lineTo(r * 0.08, -r * 1.88); ctx.lineTo(r * 0.44, -r * 0.86); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(r * 0.04, -r * 1.32, r * 0.07, 0, Math.PI * 2); ctx.fill();
+        }
+      },
+      {
+        id: 'goldchain',
+        label: 'Gold Chain',
+        unlock: 5500,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(0, r * 0.24, r * 0.54, Math.PI * 0.2, Math.PI * 0.8); ctx.stroke();
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, r * 0.78, r * 0.11, 0, Math.PI * 2); ctx.fill();
         }
       },
       {
@@ -541,6 +767,33 @@
           ctx.moveTo(-r * 0.48, -r * 0.82); ctx.lineTo(-r * 0.54, -r * 1.32); ctx.lineTo(-r * 0.2, -r * 1.04);
           ctx.lineTo(0, -r * 1.42); ctx.lineTo(r * 0.2, -r * 1.04); ctx.lineTo(r * 0.54, -r * 1.32); ctx.lineTo(r * 0.48, -r * 0.82);
           ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+      },
+      {
+        id: 'samurai',
+        label: 'Samurai Crest',
+        unlock: 7000,
+        starterOn: false,
+        draw(ctx, r) {
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, -r * 0.7, r * 0.64, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(0, -r * 1.18, r * 0.36, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+        }
+      },
+      {
+        id: 'astronaut',
+        label: 'Astro Dome',
+        unlock: 8500,
+        starterOn: false,
+        overlay: true,
+        draw(ctx, r) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.85)'; ctx.fillStyle = 'rgba(186, 230, 253, 0.12)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, r * 1.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.98, Math.PI * 1.18, Math.PI * 1.42); ctx.stroke();
+          ctx.restore();
         }
       }
     ];
