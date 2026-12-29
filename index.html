@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #0b0d14;
-      --panel: rgba(17, 21, 34, 0.82);
+      --panel: rgba(17, 21, 34, 0.84);
       --border: rgba(148, 163, 184, 0.18);
       --text: #e2e8f0;
       --muted: #94a3b8;
@@ -93,6 +93,8 @@
       left: 50%;
       transform: translateX(-50%);
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 8px;
       pointer-events: none;
       z-index: 15;
@@ -144,7 +146,7 @@
     }
 
     button.locked {
-      opacity: 0.55;
+      opacity: 0.58;
       cursor: not-allowed;
       border-style: dashed;
     }
@@ -164,7 +166,7 @@
       position: fixed;
       top: 78px;
       left: 16px;
-      width: 300px;
+      width: 340px;
       max-height: calc(100vh - 140px);
       overflow-y: auto;
       background: var(--panel);
@@ -188,6 +190,40 @@
       color: var(--muted);
     }
 
+    .active-perks-strip {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .active-perks-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #7dd3fc;
+    }
+
+    .active-perks-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .perk-chip {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      white-space: nowrap;
+    }
+
     .acc-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -196,16 +232,75 @@
 
     .acc-grid button {
       text-align: left;
-      padding: 7px 9px;
-      font-size: 0.76rem;
-      line-height: 1.25;
+      padding: 7px 8px;
+      font-size: 0.75rem;
+      line-height: 1.2;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .acc-name {
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .acc-perk-title {
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: #7dd3fc;
+    }
+
+    .acc-perk-desc {
+      font-size: 0.63rem;
+      color: #cbd5e1;
+      opacity: 0.92;
     }
 
     .acc-req {
-      display: block;
+      font-size: 0.63rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .perk-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .perk-section h3 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #bae6fd;
+    }
+
+    .perk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .perk-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      padding: 7px 9px;
+      font-size: 0.76rem;
+    }
+
+    .perk-meta {
       font-size: 0.68rem;
       color: var(--muted);
-      margin-top: 2px;
+    }
+
+    .drawer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
     }
 
     .board-drawer {
@@ -364,8 +459,19 @@
   <aside class="custom-drawer open" id="customDrawer" aria-label="Customize Your JellyBro">
     <h2>Customize JellyBro</h2>
     <div class="unlock-hint" id="unlockHint">Bank runs to unlock more gear by total score.</div>
+    <div class="active-perks-strip" id="activePerksStrip">
+      <div class="active-perks-title">Active Gear Perks (0)</div>
+      <div class="active-perks-tags" id="activePerksTags"></div>
+    </div>
     <div class="acc-grid" id="accGrid"></div>
-    <button id="randomLookBtn">Randomize Unlocked</button>
+    <div class="perk-section">
+      <h3>Permanent Perks</h3>
+      <div class="perk-list" id="perkGrid"></div>
+    </div>
+    <div class="drawer-actions">
+      <button id="randomLookBtn">Randomize</button>
+      <button id="unequipAllBtn">Unequip All</button>
+    </div>
   </aside>
 
   <aside class="board-drawer open" id="boardDrawer" aria-label="Global Top 25 Cumulative Leaderboard">
@@ -384,7 +490,7 @@
   <div class="toast" id="unlockToast" role="status" aria-live="polite"></div>
 
   <div class="hud-bottom">
-    Drag JellyBros or bumpers · Grab glowing powerup orbs · Bank runs to unlock accessories
+    Drag JellyBros or bumpers · Grab glowing powerup orbs · Bank runs to unlock accessories &amp; perks
   </div>
 
   <script type="module">
@@ -404,13 +510,14 @@
       measurementId: 'G-6KX942SMKP'
     };
 
-    // Data-driven Accessories Registry: add new items here to auto-wire UI, unlocks, toasts, and rendering.
+    // Data-driven Accessories Registry: all 30 items have unique perk objects & drawing routines.
     const ACCESSORIES = [
-    {
+      {
         id: 'sunglasses',
         label: 'Sunglasses',
         unlock: 0,
         starterOn: true,
+        perk: { perkTitle: 'Cool Glare', perkDesc: '+10% hoop score', hoopMult: 0.10 },
         draw(ctx, r) {
           ctx.fillStyle = '#09090b'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.2;
           for (const side of [-1, 1]) {
@@ -429,6 +536,7 @@
         label: 'Mustache',
         unlock: 0,
         starterOn: true,
+        perk: { perkTitle: 'Stache Momentum', perkDesc: '+12% wall velocity retention', wallRetentionBonus: 0.12 },
         draw(ctx, r) {
           ctx.fillStyle = '#1e1b18';
           ctx.beginPath();
@@ -445,6 +553,7 @@
         label: 'Cigar',
         unlock: 250,
         starterOn: false,
+        perk: { perkTitle: 'Smoke Screen', perkDesc: 'Score-boosting smoke & +8% combo window', smokeScore: true, comboWindowMult: 0.08 },
         draw(ctx, r) {
           ctx.save();
           ctx.translate(r * 0.14, r * 0.36);
@@ -464,6 +573,7 @@
         label: 'Propeller Cap',
         unlock: 400,
         starterOn: false,
+        perk: { perkTitle: 'Lift Off', perkDesc: '-35% gravity pull', gravityReduction: 0.35 },
         draw(ctx, r) {
           ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(0, -r * 0.74, r * 0.52, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -478,6 +588,7 @@
         label: 'Bow Tie',
         unlock: 500,
         starterOn: false,
+        perk: { perkTitle: 'Dapper Bounce', perkDesc: '+18% bumper bounce impulse', bumperBounceMult: 0.18 },
         draw(ctx, r) {
           ctx.fillStyle = '#e11d48'; ctx.strokeStyle = '#881337'; ctx.lineWidth = 1.8;
           ctx.beginPath();
@@ -492,6 +603,7 @@
         label: 'Sweatband',
         unlock: 650,
         starterOn: false,
+        perk: { perkTitle: 'Grip Lock', perkDesc: 'Stronger cursor drag grip', grabResponsivenessMult: 0.35 },
         draw(ctx, r) {
           ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 1.8;
           ctx.beginPath(); ctx.roundRect(-r * 0.76, -r * 0.52, r * 1.52, r * 0.18, 8); ctx.fill(); ctx.stroke();
@@ -503,6 +615,7 @@
         label: 'Eyepatch',
         unlock: 800,
         starterOn: false,
+        perk: { perkTitle: 'Deadeye', perkDesc: '+14px hoop forgiveness', hoopRadiusBonus: 14 },
         draw(ctx, r) {
           ctx.strokeStyle = '#09090b'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.moveTo(-r * 0.74, -r * 0.46); ctx.lineTo(r * 0.74, r * 0.16); ctx.stroke();
@@ -514,6 +627,7 @@
         label: 'Cat Ears',
         unlock: 1000,
         starterOn: false,
+        perk: { perkTitle: 'Nine Lives Combo', perkDesc: 'Combo decays 30% slower', comboDecaySlow: 0.30 },
         draw(ctx, r) {
           for (const side of [-1, 1]) {
             ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
@@ -528,6 +642,7 @@
         label: 'Party Hat',
         unlock: 1200,
         starterOn: false,
+        perk: { perkTitle: 'Confetti Burst', perkDesc: '+35 flat pts per hoop', flatHoopBonus: 35 },
         draw(ctx, r) {
           ctx.fillStyle = '#ec4899'; ctx.strokeStyle = '#831843'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(-r * 0.36, -r * 0.82); ctx.lineTo(0, -r * 1.66); ctx.lineTo(r * 0.36, -r * 0.82); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -539,6 +654,7 @@
         label: 'Snorkel',
         unlock: 1400,
         starterOn: false,
+        perk: { perkTitle: 'Hydro Glide', perkDesc: 'Lower fluid drag (0.994)', dragOverride: 0.994 },
         draw(ctx, r) {
           ctx.strokeStyle = '#f97316'; ctx.lineWidth = r * 0.11; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(r * 0.12, r * 0.36); ctx.quadraticCurveTo(r * 0.82, r * 0.38, r * 0.82, -r * 0.85); ctx.stroke();
@@ -551,6 +667,7 @@
         label: 'Top Hat',
         unlock: 1500,
         starterOn: false,
+        perk: { perkTitle: 'High Society', perkDesc: '+15% banked run bonus', bankBonusMult: 0.15 },
         draw(ctx, r) {
           ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.roundRect(-r * 0.68, -r * 0.95, r * 1.36, r * 0.16, 6); ctx.fill(); ctx.stroke();
@@ -563,6 +680,7 @@
         label: 'Cowboy Hat',
         unlock: 1750,
         starterOn: false,
+        perk: { perkTitle: 'Lasso Pull', perkDesc: '+0.08 hoop magnet pull', magnetPullBonus: 0.08 },
         draw(ctx, r) {
           ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(-r * 0.92, -r * 0.88); ctx.quadraticCurveTo(0, -r * 0.66, r * 0.92, -r * 0.88); ctx.quadraticCurveTo(0, -r * 0.82, -r * 0.92, -r * 0.88); ctx.fill(); ctx.stroke();
@@ -575,6 +693,7 @@
         label: 'Nerd Glasses',
         unlock: 2000,
         starterOn: false,
+        perk: { perkTitle: 'Big Brain', perkDesc: '+20% orb pickup & drift', orbPickupMult: 0.20, orbDriftBonus: 0.06 },
         draw(ctx, r) {
           ctx.fillStyle = 'rgba(255, 255, 255, 0.18)'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
           for (const side of [-1, 1]) {
@@ -588,6 +707,7 @@
         label: 'Monocle',
         unlock: 2200,
         starterOn: false,
+        perk: { perkTitle: 'Crit Shot', perkDesc: '20% chance for 2x hoop pts', critChance: 0.20 },
         draw(ctx, r) {
           ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.6;
           ctx.beginPath(); ctx.arc(r * 0.28, -r * 0.05, r * 0.22, 0, Math.PI * 2); ctx.stroke();
@@ -600,6 +720,7 @@
         label: 'Devil Horns',
         unlock: 2400,
         starterOn: false,
+        perk: { perkTitle: 'Hellfire Bumper', perkDesc: '+25% bumper bounce & shockwaves', bumperBounceMult: 0.25, hellfireShockwave: true },
         draw(ctx, r) {
           ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
           for (const side of [-1, 1]) {
@@ -612,6 +733,7 @@
         label: 'Chef Toque',
         unlock: 2650,
         starterOn: false,
+        perk: { perkTitle: 'Spice Rack', perkDesc: '+25% powerup orb durations', powerupDurationMult: 0.25 },
         draw(ctx, r) {
           ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.roundRect(-r * 0.44, -r * 1.12, r * 0.88, r * 0.34, 5); ctx.fill(); ctx.stroke();
@@ -625,6 +747,7 @@
         label: 'Viking Helm',
         unlock: 2850,
         starterOn: false,
+        perk: { perkTitle: 'Shield Wall', perkDesc: 'Wall shockwaves & dent recovery', shieldWall: true },
         draw(ctx, r) {
           ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
           for (const side of [-1, 1]) {
@@ -639,6 +762,7 @@
         label: 'Headphones',
         unlock: 3000,
         starterOn: false,
+        perk: { perkTitle: 'Bass Drop', perkDesc: 'Hoop scores push bumpers away', bassDropShockwave: true },
         draw(ctx, r) {
           ctx.strokeStyle = '#1e293b'; ctx.lineWidth = r * 0.14;
           ctx.beginPath(); ctx.arc(0, -r * 0.06, r * 0.96, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
@@ -653,6 +777,7 @@
         label: 'Leaf Sprout',
         unlock: 3250,
         starterOn: false,
+        perk: { perkTitle: 'Photosynth', perkDesc: '+2 score / 2s while moving', photosynthRate: 2 },
         draw(ctx, r) {
           ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 3.5;
           ctx.beginPath(); ctx.moveTo(0, -r * 0.84); ctx.quadraticCurveTo(r * 0.06, -r * 1.24, 0, -r * 1.38); ctx.stroke();
@@ -667,6 +792,7 @@
         label: 'Cyber Visor',
         unlock: 3500,
         starterOn: false,
+        perk: { perkTitle: 'Overclock', perkDesc: '+15% cursor pull/push force', cursorForceMult: 0.15 },
         draw(ctx, r) {
           ctx.save();
           ctx.fillStyle = 'rgba(34, 211, 238, 0.72)'; ctx.strokeStyle = '#ecfeff'; ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 14; ctx.lineWidth = 2;
@@ -679,6 +805,7 @@
         label: 'Power Tie',
         unlock: 3800,
         starterOn: false,
+        perk: { perkTitle: 'Overtime', perkDesc: '+1s combo window per stack (cap +4s)', overtimePerComboMs: 1000 },
         draw(ctx, r) {
           ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.8;
           ctx.beginPath(); ctx.moveTo(-r * 0.1, r * 0.56); ctx.lineTo(r * 0.1, r * 0.56); ctx.lineTo(r * 0.16, r * 1.08); ctx.lineTo(0, r * 1.24); ctx.lineTo(-r * 0.16, r * 1.08); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -689,6 +816,7 @@
         label: 'Alien Feelers',
         unlock: 4000,
         starterOn: false,
+        perk: { perkTitle: 'Signal Boost', perkDesc: 'Powerup orbs spawn 25% faster', orbSpawnMult: 0.75 },
         draw(ctx, r) {
           ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.fillStyle = '#bbf7d0';
           for (const side of [-1, 1]) {
@@ -702,6 +830,7 @@
         label: 'Halo',
         unlock: 4200,
         starterOn: false,
+        perk: { perkTitle: 'Divine Grace', perkDesc: 'Combo floor at x2 once reached', comboFloor: 2 },
         draw(ctx, r) {
           ctx.save();
           ctx.strokeStyle = '#fde047'; ctx.shadowColor = 'rgba(253, 224, 71, 0.75)'; ctx.shadowBlur = 12; ctx.lineWidth = Math.max(3, r * 0.09);
@@ -714,6 +843,7 @@
         label: 'Pirate Tricorne',
         unlock: 4500,
         starterOn: false,
+        perk: { perkTitle: 'Plunder', perkDesc: '+50% bonus pts from orb pickups', orbBonusMult: 0.50 },
         draw(ctx, r) {
           ctx.fillStyle = '#18181b'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(-r * 0.86, -r * 0.78); ctx.quadraticCurveTo(0, -r * 1.48, r * 0.86, -r * 0.78); ctx.quadraticCurveTo(0, -r * 0.94, -r * 0.86, -r * 0.78); ctx.fill(); ctx.stroke();
@@ -725,6 +855,7 @@
         label: 'Bunny Ears',
         unlock: 4800,
         starterOn: false,
+        perk: { perkTitle: 'Hop Spring', perkDesc: 'Periodic upward hop w/ Gravity ON', hopImpulse: 10.5 },
         draw(ctx, r) {
           for (const side of [-1, 1]) {
             ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
@@ -738,6 +869,7 @@
         label: 'Wizard Hat',
         unlock: 5200,
         starterOn: false,
+        perk: { perkTitle: 'Arcane Orb', perkDesc: 'Orbs gently home toward JellyBro', orbHomePull: 0.12 },
         draw(ctx, r) {
           ctx.fillStyle = '#312e81'; ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.ellipse(0, -r * 0.86, r * 0.72, r * 0.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -750,6 +882,7 @@
         label: 'Gold Chain',
         unlock: 5500,
         starterOn: false,
+        perk: { perkTitle: 'Bling Aura', perkDesc: '+20% hoop score when speed > 9', fastHoopMult: 0.20 },
         draw(ctx, r) {
           ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
           ctx.beginPath(); ctx.arc(0, r * 0.24, r * 0.54, Math.PI * 0.2, Math.PI * 0.8); ctx.stroke();
@@ -761,6 +894,7 @@
         label: 'Crown',
         unlock: 6000,
         starterOn: false,
+        perk: { perkTitle: 'Royal Decree', perkDesc: '+25% hoop score & golden aura', hoopMult: 0.25, royalAura: true },
         draw(ctx, r) {
           ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
           ctx.beginPath();
@@ -774,6 +908,7 @@
         label: 'Samurai Crest',
         unlock: 7000,
         starterOn: false,
+        perk: { perkTitle: 'Iaido Dash', perkDesc: 'Scramble grants 1.5x score surge', scrambleSurgeMs: 6500 },
         draw(ctx, r) {
           ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(0, -r * 0.7, r * 0.64, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -787,6 +922,7 @@
         unlock: 8500,
         starterOn: false,
         overlay: true,
+        perk: { perkTitle: 'Zero-G Suit', perkDesc: '-65% gravity & +10px hoop grace', gravityReduction: 0.65, hoopRadiusBonus: 10 },
         draw(ctx, r) {
           ctx.save();
           ctx.strokeStyle = 'rgba(224, 242, 254, 0.85)'; ctx.fillStyle = 'rgba(186, 230, 253, 0.12)'; ctx.lineWidth = 3;
@@ -800,15 +936,23 @@
 
     // Arena Powerups Registry
     const POWERUPS = {
-      magnet: { label: 'Hoop Magnet', short: 'MAGNET', color: '#38bdf8', durationMs: 10000 },
+      magnet: { label: 'Hoop Magnet', short: 'MAGNET', color: '#38bdf8', durationMs: 9000 },
       jumbo:  { label: 'Mega Bro',    short: 'MEGA',   color: '#a855f7', durationMs: 8000 },
       double: { label: '2x Combo',    short: '2X',     color: '#fbbf24', durationMs: 10000 }
     };
+
+    // Permanent Perks Registry (score-gated, toggleable)
+    const PERMANENT_PERKS = [
+      { id: 'magnet_core', label: 'Magnet Core', unlock: 1000, pull: 0.14 },
+      { id: 'bigger_bro',  label: 'Bigger Bro',  unlock: 2500, radiusMult: 1.12 },
+      { id: 'combo_grip',  label: 'Combo Grip',  unlock: 5000, comboWindowMs: 7500 }
+    ];
 
     const PLAYER_ID_KEY = 'jellybro_player_id_v1';
     const USER_KEY = 'jellybro_username_v1';
     const LOCAL_BOARD_KEY = 'jellybro_local_totals_v1';
     const LOOK_KEY = 'jellybro_look_v1';
+    const PERK_KEY = 'jellybro_perks_v1';
 
     function getPlayerId() {
       let id = localStorage.getItem(PLAYER_ID_KEY);
@@ -826,7 +970,10 @@
     const unlockHint = document.getElementById('unlockHint');
     const unlockToast = document.getElementById('unlockToast');
     const accGrid = document.getElementById('accGrid');
+    const perkGrid = document.getElementById('perkGrid');
     const powerupBar = document.getElementById('powerupBar');
+    const activePerksTitle = document.querySelector('.active-perks-title');
+    const activePerksTags = document.getElementById('activePerksTags');
 
     let toastTimer = null;
     function showToast(message) {
@@ -838,17 +985,195 @@
       }, 3400);
     }
 
-    // Build accessory buttons dynamically from ACCESSORIES registry
+    function loadEnabledPerks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PERK_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          return Object.fromEntries(PERMANENT_PERKS.map(p => [p.id, saved[p.id] ?? true]));
+        }
+      } catch (_) {}
+      return Object.fromEntries(PERMANENT_PERKS.map(p => [p.id, true]));
+    }
+
+    const enabledPerks = loadEnabledPerks();
+    function saveEnabledPerks() {
+      try { localStorage.setItem(PERK_KEY, JSON.stringify(enabledPerks)); } catch (_) {}
+    }
+
+    function isPerkUnlocked(perk) {
+      return myTotalScore >= perk.unlock;
+    }
+
+    function getPermanentBonuses(totalScore) {
+      let magnetPull = 0;
+      let radiusMult = 1;
+      let comboWindowMs = 4500;
+
+      for (const perk of PERMANENT_PERKS) {
+        if (totalScore < perk.unlock || !enabledPerks[perk.id]) continue;
+        if (perk.pull) magnetPull += perk.pull;
+        if (perk.radiusMult) radiusMult = Math.max(radiusMult, perk.radiusMult);
+        if (perk.comboWindowMs) comboWindowMs = Math.max(comboWindowMs, perk.comboWindowMs);
+      }
+      return { magnetPull, radiusMult, comboWindowMs };
+    }
+
+    function getEquippedAccessories() {
+      return ACCESSORIES.filter(a => isUnlocked(a.id) && !!userLook.accessories[a.id]);
+    }
+
+    function getAccessoryPerks() {
+      const equipped = getEquippedAccessories();
+      const summary = {
+        list: equipped,
+        hoopMult: 0,
+        wallRetentionBonus: 0,
+        smokeScore: false,
+        comboWindowMult: 0,
+        gravityReduction: 0,
+        bumperBounceMult: 0,
+        grabResponsivenessMult: 0,
+        hoopRadiusBonus: 0,
+        comboDecaySlow: 0,
+        flatHoopBonus: 0,
+        dragOverride: null,
+        bankBonusMult: 0,
+        magnetPullBonus: 0,
+        orbPickupMult: 0,
+        orbDriftBonus: 0,
+        critChance: 0,
+        hellfireShockwave: false,
+        powerupDurationMult: 0,
+        shieldWall: false,
+        bassDropShockwave: false,
+        photosynthRate: 0,
+        cursorForceMult: 0,
+        overtimePerComboMs: 0,
+        orbSpawnMult: 1,
+        comboFloor: 1,
+        orbBonusMult: 0,
+        hopImpulse: 0,
+        orbHomePull: 0,
+        fastHoopMult: 0,
+        royalAura: false,
+        scrambleSurgeMs: 0
+      };
+
+      for (const acc of equipped) {
+        const pk = acc.perk || {};
+        if (pk.hoopMult) summary.hoopMult += pk.hoopMult;
+        if (pk.wallRetentionBonus) summary.wallRetentionBonus += pk.wallRetentionBonus;
+        if (pk.smokeScore) summary.smokeScore = true;
+        if (pk.comboWindowMult) summary.comboWindowMult += pk.comboWindowMult;
+        if (pk.gravityReduction) summary.gravityReduction = Math.max(summary.gravityReduction, pk.gravityReduction);
+        if (pk.bumperBounceMult) summary.bumperBounceMult += pk.bumperBounceMult;
+        if (pk.grabResponsivenessMult) summary.grabResponsivenessMult += pk.grabResponsivenessMult;
+        if (pk.hoopRadiusBonus) summary.hoopRadiusBonus += pk.hoopRadiusBonus;
+        if (pk.comboDecaySlow) summary.comboDecaySlow = Math.max(summary.comboDecaySlow, pk.comboDecaySlow);
+        if (pk.flatHoopBonus) summary.flatHoopBonus += pk.flatHoopBonus;
+        if (typeof pk.dragOverride === 'number') {
+          summary.dragOverride = summary.dragOverride === null ? pk.dragOverride : Math.max(summary.dragOverride, pk.dragOverride);
+        }
+        if (pk.bankBonusMult) summary.bankBonusMult += pk.bankBonusMult;
+        if (pk.magnetPullBonus) summary.magnetPullBonus += pk.magnetPullBonus;
+        if (pk.orbPickupMult) summary.orbPickupMult += pk.orbPickupMult;
+        if (pk.orbDriftBonus) summary.orbDriftBonus += pk.orbDriftBonus;
+        if (pk.critChance) summary.critChance = Math.min(0.85, summary.critChance + pk.critChance);
+        if (pk.hellfireShockwave) summary.hellfireShockwave = true;
+        if (pk.powerupDurationMult) summary.powerupDurationMult += pk.powerupDurationMult;
+        if (pk.shieldWall) summary.shieldWall = true;
+        if (pk.bassDropShockwave) summary.bassDropShockwave = true;
+        if (pk.photosynthRate) summary.photosynthRate += pk.photosynthRate;
+        if (pk.cursorForceMult) summary.cursorForceMult += pk.cursorForceMult;
+        if (pk.overtimePerComboMs) summary.overtimePerComboMs += pk.overtimePerComboMs;
+        if (pk.orbSpawnMult) summary.orbSpawnMult *= pk.orbSpawnMult;
+        if (pk.comboFloor) summary.comboFloor = Math.max(summary.comboFloor, pk.comboFloor);
+        if (pk.orbBonusMult) summary.orbBonusMult += pk.orbBonusMult;
+        if (pk.hopImpulse) summary.hopImpulse = Math.max(summary.hopImpulse, pk.hopImpulse);
+        if (pk.orbHomePull) summary.orbHomePull += pk.orbHomePull;
+        if (pk.fastHoopMult) summary.fastHoopMult += pk.fastHoopMult;
+        if (pk.royalAura) summary.royalAura = true;
+        if (pk.scrambleSurgeMs) summary.scrambleSurgeMs = Math.max(summary.scrambleSurgeMs, pk.scrambleSurgeMs);
+      }
+
+      return summary;
+    }
+
+    function renderActivePerksStrip() {
+      const equipped = getEquippedAccessories();
+      activePerksTitle.textContent = `Active Gear Perks (${equipped.length})`;
+      activePerksTags.innerHTML = '';
+      if (equipped.length === 0) {
+        const empty = document.createElement('span');
+        empty.style.cssText = 'font-size:0.7rem;color:var(--muted);';
+        empty.textContent = 'No accessories equipped.';
+        activePerksTags.appendChild(empty);
+        return;
+      }
+      for (const acc of equipped) {
+        const chip = document.createElement('span');
+        chip.className = 'perk-chip';
+        chip.textContent = `${acc.perk.perkTitle}`;
+        chip.title = `${acc.label}: ${acc.perk.perkDesc}`;
+        activePerksTags.appendChild(chip);
+      }
+    }
+
+    function renderPerkToggles() {
+      perkGrid.innerHTML = '';
+      for (const perk of PERMANENT_PERKS) {
+        const unlocked = isPerkUnlocked(perk);
+        const isOn = unlocked && !!enabledPerks[perk.id];
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `perk-btn${unlocked ? '' : ' locked'}${isOn ? ' active' : ''}`;
+        btn.disabled = !unlocked;
+
+        const name = document.createElement('span');
+        name.textContent = perk.label;
+
+        const meta = document.createElement('span');
+        meta.className = 'perk-meta';
+        meta.textContent = unlocked ? (isOn ? 'ON' : 'OFF') : `${perk.unlock.toLocaleString()} pts`;
+
+        btn.append(name, meta);
+        btn.addEventListener('click', () => {
+          if (!isPerkUnlocked(perk)) return;
+          enabledPerks[perk.id] = !enabledPerks[perk.id];
+          saveEnabledPerks();
+          renderPerkToggles();
+          playBloop(8, 46, 'sine');
+        });
+        perkGrid.appendChild(btn);
+      }
+    }
+
+    // Build all 30 accessory buttons dynamically from ACCESSORIES registry
     function buildAccessoryButtons() {
       accGrid.innerHTML = '';
       for (const acc of ACCESSORIES) {
         const btn = document.createElement('button');
         btn.dataset.acc = acc.id;
-        btn.textContent = acc.label;
+        btn.title = `${acc.label} — ${acc.perk.perkTitle}: ${acc.perk.perkDesc}`;
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'acc-name';
+        nameEl.textContent = acc.label;
+
+        const perkTitleEl = document.createElement('span');
+        perkTitleEl.className = 'acc-perk-title';
+        perkTitleEl.textContent = acc.perk.perkTitle;
+
+        const perkDescEl = document.createElement('span');
+        perkDescEl.className = 'acc-perk-desc';
+        perkDescEl.textContent = acc.perk.perkDesc;
+
         const req = document.createElement('span');
         req.className = 'acc-req';
         req.textContent = acc.unlock === 0 ? 'Starter' : `${acc.unlock.toLocaleString()} pts`;
-        btn.appendChild(req);
+
+        btn.append(nameEl, perkTitleEl, perkDescEl, req);
         btn.addEventListener('click', () => {
           if (!isUnlocked(acc.id)) return;
           userLook.accessories[acc.id] = !userLook.accessories[acc.id];
@@ -917,7 +1242,12 @@
       soundEnabled: true,
       runScore: 0,
       combo: 1,
+      comboReachedFloor: false,
       lastScoreTime: 0,
+      lastPhotosynthTime: 0,
+      lastSmokeScoreTime: 0,
+      lastHopTime: 0,
+      surgeUntil: 0,
       pointer: { x: -9999, y: -9999, down: false, id: null, dragIsland: null, dragBumper: null, offsetX: 0, offsetY: 0 },
       islands: [],
       bumpers: [],
@@ -946,13 +1276,19 @@
     }
 
     function notifyNewlyUnlocked(previousScore, newScore) {
-      const newlyUnlocked = ACCESSORIES
+      const newlyAcc = ACCESSORIES
         .filter(a => a.unlock > 0 && previousScore < a.unlock && newScore >= a.unlock)
         .sort((a, b) => a.unlock - b.unlock)
         .map(a => a.label);
 
-      if (newlyUnlocked.length > 0) {
-        showToast(`Unlocked: ${newlyUnlocked.join(', ')}!`);
+      const newlyPerks = PERMANENT_PERKS
+        .filter(p => p.unlock > 0 && previousScore < p.unlock && newScore >= p.unlock)
+        .sort((a, b) => a.unlock - b.unlock)
+        .map(p => p.label);
+
+      const allNew = [...newlyAcc, ...newlyPerks];
+      if (allNew.length > 0) {
+        showToast(`Unlocked: ${allNew.join(', ')}!`);
         playBloop(16, 28, 'sine');
       }
     }
@@ -972,7 +1308,7 @@
       const upcoming = ACCESSORIES
         .filter(a => myTotalScore < a.unlock)
         .sort((a, b) => a.unlock - b.unlock);
-      if (upcoming.length === 0) return 'All accessories unlocked!';
+      if (upcoming.length === 0) return 'All 30 accessories unlocked!';
       const next = upcoming[0];
       return `Next unlock: ${next.label} at ${next.unlock.toLocaleString()} pts (${Math.max(0, next.unlock - myTotalScore).toLocaleString()} to go)`;
     }
@@ -994,19 +1330,29 @@
         btn.classList.toggle('locked', !unlocked);
         btn.classList.toggle('active', unlocked && !!userLook.accessories[key]);
       });
+
+      renderActivePerksStrip();
+      renderPerkToggles();
     }
 
     function updatePowerupBar(now) {
-      const activeKeys = Object.keys(POWERUPS).filter(k => isPowerupActive(k, now));
-      if (activeKeys.length === 0) {
+      const pills = [];
+      for (const k of Object.keys(POWERUPS)) {
+        if (isPowerupActive(k, now)) {
+          const p = POWERUPS[k];
+          const secs = Math.max(0.1, (state.activePowerups[k] - now) / 1000).toFixed(1);
+          pills.push(`<span class="powerup-pill" style="border-color:${p.color};color:${p.color}">${p.label} · ${secs}s</span>`);
+        }
+      }
+      if (state.surgeUntil > now) {
+        const secs = Math.max(0.1, (state.surgeUntil - now) / 1000).toFixed(1);
+        pills.push(`<span class="powerup-pill" style="border-color:#fb7185;color:#fda4af">Iaido Dash 1.5x · ${secs}s</span>`);
+      }
+      if (pills.length === 0) {
         if (powerupBar.childElementCount > 0) powerupBar.innerHTML = '';
         return;
       }
-      powerupBar.innerHTML = activeKeys.map(k => {
-        const p = POWERUPS[k];
-        const secs = Math.max(0.1, (state.activePowerups[k] - now) / 1000).toFixed(1);
-        return `<span class="powerup-pill" style="border-color:${p.color};color:${p.color}">${p.label} · ${secs}s</span>`;
-      }).join('');
+      powerupBar.innerHTML = pills.join('');
     }
 
     function renderBoard() {
@@ -1075,12 +1421,12 @@
       loadLocalBoard();
     }
 
-    async function bankRunScore(pointsToAdd) {
+    async function bankRunScore(rawPoints) {
       const username = sanitizeName(usernameInput.value);
       localStorage.setItem(USER_KEY, username);
       usernameInput.value = username;
 
-      if (pointsToAdd <= 0) {
+      if (rawPoints <= 0) {
         if (db) {
           await update(ref(db, `leaderboard/${playerId}`), { username, updatedAt: Date.now() }).catch(() => {});
         }
@@ -1088,7 +1434,12 @@
         return;
       }
 
+      const accPerks = getAccessoryPerks();
+      const bankBonusMult = accPerks.bankBonusMult;
+      const bonusPts = Math.round(rawPoints * bankBonusMult);
+      const pointsToAdd = rawPoints + bonusPts;
       const previousTotal = myTotalScore;
+      const bonusText = bonusPts > 0 ? ` (includes Top Hat +${bonusPts.toLocaleString()} High Society bonus)` : '';
 
       if (db) {
         const playerRef = ref(db, `leaderboard/${playerId}`);
@@ -1108,8 +1459,9 @@
           });
           state.runScore = 0;
           state.combo = 1;
+          state.comboReachedFloor = false;
           updateScoreHud();
-          boardStatus.textContent = `Banked +${pointsToAdd.toLocaleString()} for ${username}!`;
+          boardStatus.textContent = `Banked +${pointsToAdd.toLocaleString()} for ${username}${bonusText}!`;
           notifyNewlyUnlocked(previousTotal, nextTotal);
         } catch (err) {
           boardStatus.textContent = `Save failed: ${err.message}`;
@@ -1128,9 +1480,10 @@
         localStorage.setItem(LOCAL_BOARD_KEY, JSON.stringify(map));
         state.runScore = 0;
         state.combo = 1;
+        state.comboReachedFloor = false;
         updateScoreHud();
         loadLocalBoard();
-        boardStatus.textContent = `Banked locally (+${pointsToAdd}).`;
+        boardStatus.textContent = `Banked locally +${pointsToAdd.toLocaleString()}${bonusText}.`;
         notifyNewlyUnlocked(previousTotal, nextTotal);
       }
     }
@@ -1225,11 +1578,11 @@
       return { x, y, vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2, baseRadius: radius, radius, nodes, trail: [], blinkTimer: 120 + Math.random() * 180, blink: 0, scoredCooldown: 0 };
     }
 
-    function spawnParticles(x, y, count, speedScale = 1) {
+    function spawnParticles(x, y, count, speedScale = 1, color = null) {
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
         const sp = (1.5 + Math.random() * 5.5) * speedScale;
-        state.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2 + Math.random() * 4.5, life: 1, decay: 0.02 + Math.random() * 0.025 });
+        state.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2 + Math.random() * 4.5, life: 1, decay: 0.02 + Math.random() * 0.025, color });
       }
     }
 
@@ -1237,7 +1590,10 @@
     function addDecal(x, y) { state.decals.push({ x, y, r: 16, alpha: 0.45 }); if (state.decals.length > 24) state.decals.shift(); }
 
     function updateScoreHud() {
-      const mult = isPowerupActive('double') ? ' (2x!)' : '';
+      const multParts = [];
+      if (isPowerupActive('double')) multParts.push('2x');
+      if (state.surgeUntil > performance.now()) multParts.push('1.5x Surge');
+      const mult = multParts.length ? ` (${multParts.join(' · ')})` : '';
       document.getElementById('scoreHud').textContent = `Run: ${state.runScore} · Combo: x${state.combo}${mult}`;
     }
 
@@ -1252,9 +1608,11 @@
       state.decals = [];
       state.orbs = [];
       state.activePowerups = {};
+      state.surgeUntil = 0;
       state.nextOrbSpawn = performance.now() + 4500;
       state.runScore = 0;
       state.combo = 1;
+      state.comboReachedFloor = false;
       placeHoop(true);
       updateScoreHud();
       updatePowerupBar(performance.now());
@@ -1267,11 +1625,11 @@
       }
     }
 
-    function drawAccessories(isl, acc) {
+    function drawAccessories(isl, acc, overlaysOnly = false) {
       ctx.save();
       ctx.translate(isl.x, isl.y);
       for (const item of ACCESSORIES) {
-        if (acc[item.id] && isUnlocked(item.id)) {
+        if (!!item.overlay === overlaysOnly && acc[item.id] && isUnlocked(item.id)) {
           item.draw(ctx, isl.radius);
         }
       }
@@ -1284,24 +1642,64 @@
       const magnetActive = isPowerupActive('magnet', now);
       const jumboActive = isPowerupActive('jumbo', now);
       const doubleActive = isPowerupActive('double', now);
+      const surgeActive = state.surgeUntil > now;
+      const perks = getPermanentBonuses(myTotalScore);
+      const acc = getAccessoryPerks();
 
       if (state.orbs.length < 2 && now >= state.nextOrbSpawn) {
         spawnPowerupOrb();
-        state.nextOrbSpawn = now + 7000 + Math.random() * 5000;
+        const baseInterval = 7000 + Math.random() * 5000;
+        state.nextOrbSpawn = now + Math.max(2200, baseInterval * acc.orbSpawnMult);
       }
 
       for (let i = state.orbs.length - 1; i >= 0; i--) {
         const orb = state.orbs[i];
         orb.pulse += 0.06;
-        if (now - orb.born > orb.life) state.orbs.splice(i, 1);
+        if (now - orb.born > orb.life) { state.orbs.splice(i, 1); continue; }
+
+        // Wizard Hat: Arcane Orb homing toward nearest JellyBro
+        const homePull = acc.orbHomePull + (magnetActive ? acc.orbDriftBonus : 0);
+        if (homePull > 0 && state.islands.length > 0) {
+          const target = state.islands[0];
+          const dx = target.x - orb.x;
+          const dy = target.y - orb.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          if (dist < 420) {
+            orb.x += (dx / dist) * homePull * 12;
+            orb.y += (dy / dist) * homePull * 12;
+          }
+        }
       }
 
       state.hoop.angle += magnetActive ? 0.04 : 0.012;
       state.hoop.flash = Math.max(0, state.hoop.flash - 0.04);
       for (const b of state.bumpers) b.pulse = Math.max(0, b.pulse - 0.08);
 
+      // Leaf Sprout: passive +2 score every 2s while moving
+      if (acc.photosynthRate > 0 && now - state.lastPhotosynthTime >= 2000) {
+        const anyMoving = state.islands.some(isl => Math.hypot(isl.vx, isl.vy) > 1.2);
+        if (anyMoving) {
+          state.runScore += acc.photosynthRate;
+          state.lastPhotosynthTime = now;
+          updateScoreHud();
+        }
+      }
+
+      // Cigar: Smoke Screen score-boosting puffs while moving
+      if (acc.smokeScore && now - state.lastSmokeScoreTime >= 1600) {
+        const mover = state.islands.find(isl => Math.hypot(isl.vx, isl.vy) > 3.2);
+        if (mover) {
+          state.runScore += 5;
+          state.lastSmokeScoreTime = now;
+          spawnParticles(mover.x, mover.y, 3, 0.5, 'rgba(226, 232, 240, 0.7)');
+          updateScoreHud();
+        }
+      }
+
+      const effectiveDrag = acc.dragOverride !== null ? acc.dragOverride : 0.988;
+
       for (const isl of state.islands) {
-        const targetRadius = isl.baseRadius * (jumboActive ? 1.35 : 1);
+        const targetRadius = isl.baseRadius * perks.radiusMult * (jumboActive ? 1.35 : 1);
         isl.radius += (targetRadius - isl.radius) * 0.08;
 
         if (isl.scoredCooldown > 0) isl.scoredCooldown--;
@@ -1310,75 +1708,155 @@
         else { isl.blink = Math.max(0, isl.blink - 0.12); }
 
         if (pointer.dragIsland === isl) {
-          isl.vx = (pointer.x + pointer.offsetX - isl.x) * 0.28;
-          isl.vy = (pointer.y + pointer.offsetY - isl.y) * 0.28;
+          const grabFactor = 0.28 * (1 + acc.grabResponsivenessMult);
+          isl.vx = (pointer.x + pointer.offsetX - isl.x) * grabFactor;
+          isl.vy = (pointer.y + pointer.offsetY - isl.y) * grabFactor;
         } else {
           if (cursorMode !== 'grab' && pointer.x > -1000 && !pointer.dragBumper) {
             const dx = pointer.x - isl.x, dy = pointer.y - isl.y, dist = Math.hypot(dx, dy) || 1;
             if (dist < 280) {
-              const force = ((280 - dist) / 280) * 0.85 * (cursorMode === 'attract' ? 1 : -1);
+              const force = ((280 - dist) / 280) * 0.85 * (1 + acc.cursorForceMult) * (cursorMode === 'attract' ? 1 : -1);
               isl.vx += (dx / dist) * force;
               isl.vy += (dy / dist) * force;
             }
           }
-          if (magnetActive) {
+          const totalPull = (magnetActive ? 0.28 : 0) + perks.magnetPull + acc.magnetPullBonus;
+          if (totalPull > 0) {
             const dx = state.hoop.x - isl.x, dy = state.hoop.y - isl.y, dist = Math.hypot(dx, dy) || 1;
             if (dist > 12) {
-              isl.vx += (dx / dist) * 0.28;
-              isl.vy += (dy / dist) * 0.28;
+              isl.vx += (dx / dist) * totalPull;
+              isl.vy += (dy / dist) * totalPull;
             }
           }
         }
 
-        if (gravity) isl.vy += 0.36;
-        isl.vx *= 0.988; isl.vy *= 0.988;
-        isl.x += isl.vx; isl.y += isl.vy;
+        if (gravity) {
+          const gravScale = Math.max(0.1, 1 - acc.gravityReduction);
+          isl.vy += 0.36 * gravScale;
+
+          // Bunny Ears: Hop Spring when Gravity is ON
+          if (acc.hopImpulse > 0 && now - state.lastHopTime >= 2400 && isl.y > height - isl.radius * 2.2) {
+            isl.vy = -acc.hopImpulse;
+            state.lastHopTime = now;
+            spawnParticles(isl.x, isl.y + isl.radius * 0.6, 8, 0.7, '#f9a8d4');
+          }
+        }
+
+        isl.vx *= effectiveDrag;
+        isl.vy *= effectiveDrag;
+        isl.x += isl.vx;
+        isl.y += isl.vy;
 
         const pad = isl.radius * 0.85;
-        if (isl.x < pad) { isl.x = pad; if (Math.abs(isl.vx) > 3.5) { addDecal(isl.x - isl.radius * 0.7, isl.y); playBloop(Math.abs(isl.vx), isl.radius, 'triangle'); } isl.vx *= -0.78; dentIsland(isl, Math.PI, Math.min(26, Math.abs(isl.vx) * 2.2)); }
-        else if (isl.x > width - pad) { isl.x = width - pad; if (Math.abs(isl.vx) > 3.5) { addDecal(isl.x + isl.radius * 0.7, isl.y); playBloop(Math.abs(isl.vx), isl.radius, 'triangle'); } isl.vx *= -0.78; dentIsland(isl, 0, Math.min(26, Math.abs(isl.vx) * 2.2)); }
-        if (isl.y < pad) { isl.y = pad; if (Math.abs(isl.vy) > 3.5) { addDecal(isl.x, isl.y - isl.radius * 0.7); playBloop(Math.abs(isl.vy), isl.radius, 'triangle'); } isl.vy *= -0.78; dentIsland(isl, -Math.PI / 2, Math.min(26, Math.abs(isl.vy) * 2.2)); }
-        else if (isl.y > height - pad) { isl.y = height - pad; if (Math.abs(isl.vy) > 3.5) { addDecal(isl.x, isl.y + isl.radius * 0.7); playBloop(Math.abs(isl.vy), isl.radius, 'triangle'); } isl.vy *= -0.78; dentIsland(isl, Math.PI / 2, Math.min(26, Math.abs(isl.vy) * 2.2)); }
+        const wallRetention = -Math.min(0.95, 0.78 + acc.wallRetentionBonus);
+        let hitWall = false;
+        if (isl.x < pad) {
+          isl.x = pad;
+          if (Math.abs(isl.vx) > 3.5) { addDecal(isl.x - isl.radius * 0.7, isl.y); playBloop(Math.abs(isl.vx), isl.radius, 'triangle'); hitWall = true; }
+          isl.vx *= wallRetention;
+          dentIsland(isl, Math.PI, Math.min(26, Math.abs(isl.vx) * 2.2));
+        } else if (isl.x > width - pad) {
+          isl.x = width - pad;
+          if (Math.abs(isl.vx) > 3.5) { addDecal(isl.x + isl.radius * 0.7, isl.y); playBloop(Math.abs(isl.vx), isl.radius, 'triangle'); hitWall = true; }
+          isl.vx *= wallRetention;
+          dentIsland(isl, 0, Math.min(26, Math.abs(isl.vx) * 2.2));
+        }
+        if (isl.y < pad) {
+          isl.y = pad;
+          if (Math.abs(isl.vy) > 3.5) { addDecal(isl.x, isl.y - isl.radius * 0.7); playBloop(Math.abs(isl.vy), isl.radius, 'triangle'); hitWall = true; }
+          isl.vy *= wallRetention;
+          dentIsland(isl, -Math.PI / 2, Math.min(26, Math.abs(isl.vy) * 2.2));
+        } else if (isl.y > height - pad) {
+          isl.y = height - pad;
+          if (Math.abs(isl.vy) > 3.5) { addDecal(isl.x, isl.y + isl.radius * 0.7); playBloop(Math.abs(isl.vy), isl.radius, 'triangle'); hitWall = true; }
+          isl.vy *= wallRetention;
+          dentIsland(isl, Math.PI / 2, Math.min(26, Math.abs(isl.vy) * 2.2));
+        }
+
+        // Viking Helm: Shield Wall shockwaves & dent recovery
+        if (hitWall && acc.shieldWall) {
+          addRipple(isl.x, isl.y, 125);
+          for (const node of isl.nodes) node.vr *= 0.55;
+        }
 
         for (const b of state.bumpers) {
           const dx = isl.x - b.x, dy = isl.y - b.y, dist = Math.hypot(dx, dy) || 1, minDist = isl.radius + b.r;
           if (dist < minDist) {
             const nx = dx / dist, ny = dy / dist;
             isl.x = b.x + nx * (minDist + 1); isl.y = b.y + ny * (minDist + 1);
-            const bounce = Math.max(9, Math.hypot(isl.vx, isl.vy) * 1.15);
+            const bounce = Math.max(9, Math.hypot(isl.vx, isl.vy) * 1.15) * (1 + acc.bumperBounceMult);
             isl.vx = nx * bounce; isl.vy = ny * bounce;
             b.pulse = 1;
-            addRipple(b.x, b.y, 110);
-            spawnParticles(b.x + nx * b.r, b.y + ny * b.r, 10, 1.1);
+            addRipple(b.x, b.y, acc.hellfireShockwave ? 190 : 110);
+            spawnParticles(b.x + nx * b.r, b.y + ny * b.r, acc.hellfireShockwave ? 18 : 10, acc.hellfireShockwave ? 1.5 : 1.1, acc.hellfireShockwave ? '#ef4444' : null);
             dentIsland(isl, Math.atan2(-ny, -nx), 24);
             playBloop(bounce, isl.radius, 'sine');
           }
         }
 
-        // Powerup orb pickups
+        // Powerup orb pickups (with Nerd Glasses pickup radius & Pirate Tricorne bonus)
         for (let i = state.orbs.length - 1; i >= 0; i--) {
           const orb = state.orbs[i];
-          if (Math.hypot(isl.x - orb.x, isl.y - orb.y) < isl.radius + orb.r) {
+          const pickupRange = (isl.radius + orb.r) * (1 + acc.orbPickupMult);
+          if (Math.hypot(isl.x - orb.x, isl.y - orb.y) < pickupRange) {
             const spec = POWERUPS[orb.type];
-            state.activePowerups[orb.type] = now + spec.durationMs;
+            const dur = spec.durationMs * (1 + acc.powerupDurationMult);
+            state.activePowerups[orb.type] = now + dur;
+            const orbPts = Math.round(50 * (1 + acc.orbBonusMult));
+            state.runScore += orbPts;
             state.orbs.splice(i, 1);
             addRipple(orb.x, orb.y, 130);
-            spawnParticles(orb.x, orb.y, 16, 1.25);
+            spawnParticles(orb.x, orb.y, 16, 1.25, spec.color);
             playBloop(15, 28, 'sine');
-            showToast(`Powerup: ${spec.label}!`);
+            showToast(`Powerup: ${spec.label} (+${orbPts} pts)!`);
             updateScoreHud();
           }
         }
 
         const speed = Math.hypot(isl.vx, isl.vy);
-        if (Math.hypot(isl.x - state.hoop.x, isl.y - state.hoop.y) < state.hoop.r * 0.72 + (jumboActive ? 14 : 0) && isl.scoredCooldown === 0 && speed > 2.2) {
-          state.combo = now - state.lastScoreTime < 4500 ? Math.min(8, state.combo + 1) : 1;
+        const hoopHitRadius = state.hoop.r * 0.72 + acc.hoopRadiusBonus + (jumboActive ? 14 : 0);
+        if (Math.hypot(isl.x - state.hoop.x, isl.y - state.hoop.y) < hoopHitRadius && isl.scoredCooldown === 0 && speed > 2.2) {
+          const overtimeBonus = Math.min(4000, Math.max(0, state.combo - 1) * acc.overtimePerComboMs);
+          const windowMs = (perks.comboWindowMs * (1 + acc.comboWindowMult)) + overtimeBonus;
+
+          if (now - state.lastScoreTime < windowMs) {
+            state.combo = Math.min(8, state.combo + 1);
+          } else {
+            const decayFloor = state.comboReachedFloor ? acc.comboFloor : 1;
+            state.combo = Math.max(1, decayFloor);
+          }
+          if (state.combo >= 2) state.comboReachedFloor = true;
           state.lastScoreTime = now;
-          state.runScore += 100 * state.combo * (doubleActive ? 2 : 1);
+
+          let hoopScore = 100 * state.combo;
+          hoopScore += acc.flatHoopBonus;
+          let totalMult = 1 + acc.hoopMult;
+          if (speed > 9 && acc.fastHoopMult > 0) totalMult += acc.fastHoopMult;
+          if (doubleActive) totalMult *= 2;
+          if (surgeActive) totalMult *= 1.5;
+          if (acc.critChance > 0 && Math.random() < acc.critChance) {
+            totalMult *= 2;
+            showToast('Monocle Crit Shot! 2x Hoop!');
+          }
+
+          state.runScore += Math.round(hoopScore * totalMult);
           isl.scoredCooldown = 45;
           state.hoop.flash = 1;
-          addRipple(state.hoop.x, state.hoop.y, 210);
+          addRipple(state.hoop.x, state.hoop.y, acc.bassDropShockwave ? 290 : 210);
           spawnParticles(state.hoop.x, state.hoop.y, 22, 1.4);
+
+          // Headphones: Bass Drop pushes bumpers outward on hoop score
+          if (acc.bassDropShockwave) {
+            for (const b of state.bumpers) {
+              const dx = b.x - state.hoop.x;
+              const dy = b.y - state.hoop.y;
+              const d = Math.hypot(dx, dy) || 1;
+              b.x = Math.min(width - b.r - 12, Math.max(b.r + 12, b.x + (dx / d) * 34));
+              b.y = Math.min(height - b.r - 12, Math.max(b.r + 12, b.y + (dy / d) * 34));
+              b.pulse = 1;
+            }
+          }
+
           playBloop(14, 34, 'sine');
           updateScoreHud();
           placeHoop(false);
@@ -1398,6 +1876,19 @@
         for (let i = isl.trail.length - 1; i >= 0; i--) { isl.trail[i].alpha -= 0.018; if (isl.trail[i].alpha <= 0) isl.trail.splice(i, 1); }
       }
 
+      // Cat Ears: Nine Lives Combo slows combo decay by 30%
+      if (state.combo > 1) {
+        const perksBonus = getPermanentBonuses(myTotalScore);
+        const overtimeBonus = Math.min(4000, Math.max(0, state.combo - 1) * acc.overtimePerComboMs);
+        const baseWindow = (perksBonus.comboWindowMs * (1 + acc.comboWindowMult)) + overtimeBonus;
+        const effectiveWindow = baseWindow / (1 - acc.comboDecaySlow);
+        if (now - state.lastScoreTime > effectiveWindow) {
+          state.combo = Math.max(acc.comboReachedFloor ? acc.comboFloor : 1, state.combo - 1);
+          state.lastScoreTime = now;
+          updateScoreHud();
+        }
+      }
+
       for (let i = state.ripples.length - 1; i >= 0; i--) { const r = state.ripples[i]; r.r += (r.maxR - r.r) * 0.08 + 2.2; r.alpha *= 0.94; if (r.alpha < 0.02) state.ripples.splice(i, 1); }
       for (let i = state.decals.length - 1; i >= 0; i--) { state.decals[i].alpha -= 0.004; if (state.decals[i].alpha <= 0) state.decals.splice(i, 1); }
       for (let i = state.particles.length - 1; i >= 0; i--) { const p = state.particles[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.95; p.vy *= 0.95; p.life -= p.decay; if (p.life <= 0) state.particles.splice(i, 1); }
@@ -1407,6 +1898,8 @@
     function draw() {
       ctx.clearRect(0, 0, state.width, state.height);
       const p = state.preset;
+      const acc = getAccessoryPerks();
+
       for (const d of state.decals) { ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.strokeStyle = `rgba(${p.glow}, ${d.alpha})`; ctx.lineWidth = 2; ctx.stroke(); }
       for (const r of state.ripples) { ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.strokeStyle = `rgba(${p.glow}, ${r.alpha})`; ctx.lineWidth = 3; ctx.stroke(); }
 
@@ -1448,6 +1941,19 @@
 
       for (const isl of state.islands) {
         for (const tr of isl.trail) { ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(${p.glow}, ${tr.alpha * 0.35})`; ctx.fill(); }
+
+        // Crown: Royal Decree golden aura ring
+        if (acc.royalAura) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(isl.x, isl.y, isl.radius * 1.24, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 6]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
         const nodes = isl.nodes; ctx.beginPath();
         for (let i = 0; i < nodes.length; i++) {
           const curr = nodes[i], next = nodes[(i + 1) % nodes.length], mx = (curr.x + next.x) * 0.5, my = (curr.y + next.y) * 0.5;
@@ -1469,10 +1975,16 @@
           ctx.restore();
         }
 
-        drawAccessories(isl, userLook.accessories);
+        drawAccessories(isl, userLook.accessories, false);
+        drawAccessories(isl, userLook.accessories, true);
       }
 
-      for (const pt of state.particles) { ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r * pt.life, 0, Math.PI * 2); ctx.fillStyle = `rgba(${p.glow}, ${pt.life})`; ctx.fill(); }
+      for (const pt of state.particles) {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r * pt.life, 0, Math.PI * 2);
+        ctx.fillStyle = pt.color ? pt.color : `rgba(${p.glow}, ${pt.life})`;
+        ctx.fill();
+      }
     }
 
     function hitBumper(x, y) { return [...state.bumpers].reverse().find(b => Math.hypot(x - b.x, y - b.y) <= b.r * 1.25) || null; }
@@ -1522,11 +2034,20 @@
       const presetKeys = Object.keys(PRESETS);
       userLook.preset = presetKeys[Math.floor(Math.random() * presetKeys.length)];
       for (const acc of ACCESSORIES) {
-        userLook.accessories[acc.id] = isUnlocked(acc.id) && Math.random() > 0.55;
+        userLook.accessories[acc.id] = isUnlocked(acc.id) && Math.random() > 0.65;
       }
       saveLook();
       syncLookUI();
       playBloop(12, 38, 'triangle');
+    });
+
+    document.getElementById('unequipAllBtn').addEventListener('click', () => {
+      for (const acc of ACCESSORIES) {
+        userLook.accessories[acc.id] = false;
+      }
+      saveLook();
+      syncLookUI();
+      playBloop(7, 50, 'sine');
     });
 
     document.getElementById('presetSelect').addEventListener('change', (e) => {
@@ -1545,7 +2066,21 @@
     document.getElementById('stiffSlider').addEventListener('input', (e) => { state.stiffness = parseFloat(e.target.value); });
     document.getElementById('dampSlider').addEventListener('input', (e) => { state.damping = parseFloat(e.target.value); });
     document.getElementById('soundBtn').addEventListener('click', (e) => { state.soundEnabled = !state.soundEnabled; e.currentTarget.textContent = `Audio: ${state.soundEnabled ? 'ON' : 'OFF'}`; e.currentTarget.classList.toggle('active', state.soundEnabled); });
-    function scramble() { for (const isl of state.islands) { const a = Math.random() * Math.PI * 2, sp = 10 + Math.random() * 10; isl.vx = Math.cos(a) * sp; isl.vy = Math.sin(a) * sp; dentIsland(isl, a, 25); } addRipple(state.width * 0.5, state.height * 0.5, 280); playBloop(15, 50, 'triangle'); }
+    function scramble() {
+      const acc = getAccessoryPerks();
+      for (const isl of state.islands) {
+        const a = Math.random() * Math.PI * 2, sp = 10 + Math.random() * 10;
+        isl.vx = Math.cos(a) * sp; isl.vy = Math.sin(a) * sp;
+        dentIsland(isl, a, 25);
+      }
+      if (acc.scrambleSurgeMs > 0) {
+        state.surgeUntil = performance.now() + acc.scrambleSurgeMs;
+        showToast('Samurai Iaido Dash: 1.5x Score Surge!');
+      }
+      addRipple(state.width * 0.5, state.height * 0.5, 280);
+      playBloop(15, 50, 'triangle');
+      updateScoreHud();
+    }
     document.getElementById('scrambleBtn').addEventListener('click', scramble);
     document.getElementById('clearBtn').addEventListener('click', initWorld);
     window.addEventListener('keydown', (e) => { if (document.activeElement === usernameInput) return; if (e.key === 'r' || e.key === 'R') scramble(); });
