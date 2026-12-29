@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>JellyBro — Global Top 25</title>
   <style>
     :root {
@@ -41,14 +43,14 @@
 
     .hud-top {
       position: fixed;
-      top: 16px;
-      left: 16px;
-      right: 16px;
+      top: 14px;
+      left: 14px;
+      right: 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       pointer-events: none;
       z-index: 10;
     }
@@ -60,11 +62,11 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 8px 12px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
@@ -78,7 +80,7 @@
 
     .score-pill {
       font-variant-numeric: tabular-nums;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 600;
       padding: 4px 10px;
       border-radius: 999px;
@@ -87,9 +89,20 @@
       color: #bae6fd;
     }
 
+    .bank-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
     .powerup-bar {
       position: fixed;
-      top: 74px;
+      top: 72px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
@@ -106,7 +119,7 @@
       font-weight: 700;
       padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid var(--border);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
       color: #f8fafc;
@@ -117,8 +130,8 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 6px 11px;
-      font-size: 0.82rem;
+      padding: 6px 10px;
+      font-size: 0.8rem;
       font-weight: 500;
       transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
@@ -146,28 +159,38 @@
     }
 
     button.locked {
-      opacity: 0.58;
-      cursor: not-allowed;
+      opacity: 0.65;
       border-style: dashed;
+    }
+
+    button.insufficient {
+      opacity: 0.52;
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
     }
 
     .sliders {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
     }
 
     .sliders label { display: flex; align-items: center; gap: 5px; }
-    input[type="range"] { width: 72px; accent-color: var(--accent); }
+    input[type="range"] { width: 68px; accent-color: var(--accent); }
 
     .custom-drawer {
       position: fixed;
-      top: 78px;
-      left: 16px;
+      top: 76px;
+      left: 14px;
       width: 340px;
-      max-height: calc(100vh - 140px);
+      max-width: calc(100vw - 28px);
+      max-height: calc(100vh - 138px);
       overflow-y: auto;
       background: var(--panel);
       backdrop-filter: blur(16px);
@@ -234,34 +257,16 @@
       text-align: left;
       padding: 7px 8px;
       font-size: 0.75rem;
-      line-height: 1.2;
+      line-height: 1.22;
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
 
-    .acc-name {
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .acc-perk-title {
-      font-size: 0.67rem;
-      font-weight: 600;
-      color: #7dd3fc;
-    }
-
-    .acc-perk-desc {
-      font-size: 0.63rem;
-      color: #cbd5e1;
-      opacity: 0.92;
-    }
-
-    .acc-req {
-      font-size: 0.63rem;
-      color: var(--muted);
-      margin-top: 1px;
-    }
+    .acc-name { font-weight: 700; color: #f8fafc; }
+    .acc-perk-title { font-size: 0.67rem; font-weight: 600; color: #7dd3fc; }
+    .acc-perk-desc { font-size: 0.63rem; color: #cbd5e1; opacity: 0.92; }
+    .acc-req { font-size: 0.63rem; color: var(--muted); margin-top: 2px; }
 
     .perk-section {
       display: flex;
@@ -292,10 +297,7 @@
       font-size: 0.76rem;
     }
 
-    .perk-meta {
-      font-size: 0.68rem;
-      color: var(--muted);
-    }
+    .perk-meta { font-size: 0.68rem; color: var(--muted); }
 
     .drawer-actions {
       display: grid;
@@ -305,10 +307,11 @@
 
     .board-drawer {
       position: fixed;
-      top: 78px;
-      right: 16px;
+      top: 76px;
+      right: 14px;
       width: 325px;
-      max-height: calc(100vh - 140px);
+      max-width: calc(100vw - 28px);
+      max-height: calc(100vh - 138px);
       background: var(--panel);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -329,9 +332,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .board-header h2 { font-size: 0.95rem; font-weight: 700; }
+    .board-header h2 { font-size: 0.94rem; font-weight: 700; }
 
     .board-status {
       font-size: 0.74rem;
@@ -378,24 +382,25 @@
 
     .toast {
       position: fixed;
-      bottom: 64px;
+      bottom: 62px;
       left: 50%;
       transform: translate(-50%, 16px);
       z-index: 30;
       pointer-events: none;
       opacity: 0;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(251, 191, 36, 0.55);
       color: #fef3c7;
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 12px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
       transition: opacity 0.22s ease, transform 0.25s ease;
-      white-space: nowrap;
+      max-width: 90vw;
+      text-align: center;
     }
 
     .toast.show {
@@ -405,20 +410,79 @@
 
     .hud-bottom {
       position: fixed;
-      bottom: 16px;
+      bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
       pointer-events: none;
       z-index: 10;
       text-align: center;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       background: rgba(15, 23, 42, 0.72);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       padding: 6px 14px;
       border-radius: 999px;
+      max-width: 94vw;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Mobile and tablet layout */
+    html { -webkit-text-size-adjust: 100%; }
+    body { min-height: 100%; min-height: 100dvh; overscroll-behavior: none; }
+    #stage { height: 100vh; height: 100dvh; }
+    @media (max-width: 1024px) {
+      .hud-top { top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); gap: 6px; }
+      .panel { gap: 6px; padding: 7px; border-radius: 12px; backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
+      button, select, input[type="text"] { min-height: 40px; padding: 8px 11px; font-size: 0.82rem; }
+      .custom-drawer, .board-drawer { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); max-height: min(62dvh, 620px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+      .custom-drawer { left: max(8px, env(safe-area-inset-left)); width: min(380px, calc(100vw - 16px)); max-width: none; }
+      .board-drawer { right: max(8px, env(safe-area-inset-right)); width: min(360px, calc(100vw - 16px)); max-width: none; }
+      .powerup-bar { top: auto; bottom: max(58px, calc(env(safe-area-inset-bottom) + 52px)); }
+      .hud-bottom { bottom: max(8px, env(safe-area-inset-bottom)); white-space: normal; width: calc(100vw - 16px); max-width: 520px; line-height: 1.3; font-size: 0.7rem; padding: 6px 9px; }
+      .toast { bottom: max(62px, calc(env(safe-area-inset-bottom) + 54px)); }
+    }
+    @media (max-width: 640px) {
+      .hud-top { display: flex; flex-direction: column; align-items: stretch; max-height: 34dvh; overflow-y: auto; pointer-events: none; scrollbar-width: none; }
+      .hud-top::-webkit-scrollbar { display: none; }
+      .hud-top > .panel { width: 100%; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; pointer-events: auto; flex: 0 0 auto; }
+      .hud-top > .panel::-webkit-scrollbar { display: none; }
+      .brand { position: sticky; left: 0; z-index: 1; background: rgba(17,21,34,.96); }
+      .score-pill, .bank-pill { flex: 0 0 auto; }
+      .powerup-bar { left: 8px; right: 8px; transform: none; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
+      .powerup-pill { flex: 0 0 auto; font-size: 0.7rem; }
+      .sliders { gap: 8px; flex: 0 0 auto; }
+      .sliders label { gap: 4px; white-space: nowrap; }
+      input[type="range"] { width: 64px; min-height: 28px; }
+      .custom-drawer, .board-drawer { left: 8px; right: 8px; width: auto; max-height: 57dvh; padding: 12px; border-radius: 15px; }
+      .acc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .acc-grid button { min-height: 62px; }
+      .perk-btn { min-height: 44px; }
+      .board-list { max-height: 31dvh; }
+      .board-row { min-height: 38px; }
+      .board-save-row button { flex: 0 0 auto; }
+      .hud-bottom { max-width: calc(100vw - 16px); }
+    }
+    @media (max-width: 380px) {
+      .brand { font-size: 0.9rem; }
+      .score-pill, .bank-pill { font-size: 0.72rem; padding: 4px 7px; }
+      button, select { font-size: 0.76rem; padding: 7px 9px; }
+      .acc-grid { gap: 5px; }
+      .acc-grid button { padding: 6px; }
+      .acc-name { font-size: 0.7rem; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      .hud-top { max-height: 28dvh; }
+      .custom-drawer, .board-drawer { max-height: 68dvh; }
+      .powerup-bar { bottom: max(42px, calc(env(safe-area-inset-bottom) + 38px)); }
+      .hud-bottom { font-size: 0.64rem; padding: 4px 8px; }
+    }
+    @media (hover: none) and (pointer: coarse) {
+      button, select { touch-action: manipulation; }
+      button:active:not(:disabled) { transform: scale(0.98); }
+      #stage { cursor: default; }
     }
   </style>
 </head>
@@ -429,6 +493,7 @@
     <div class="panel">
       <span class="brand">JellyBro</span>
       <span class="score-pill" id="scoreHud">Run: 0 · Combo: x1</span>
+      <span class="bank-pill" id="bankHud">Bank: 0</span>
       <select id="presetSelect" title="JellyBro Color Preset">
         <option value="jelly">Cyan Jelly</option>
         <option value="mint">Mint Slime</option>
@@ -436,8 +501,10 @@
         <option value="amber">Amber Honey</option>
       </select>
       <button id="customToggleBtn" class="active">Customize Bro</button>
-      <button id="addIslandBtn">+ JellyBro</button>
-      <button id="bumperModeBtn">Drop Bumper</button>
+      <button id="addIslandBtn">+ JellyBro (200)</button>
+      <button id="bumperModeBtn">Drop Bumper (75)</button>
+      <button id="spawnOrbBtn">Orb Surge (120)</button>
+      <button id="shockwaveBtn">Shockwave (60)</button>
       <button id="gravityBtn">Gravity: OFF</button>
       <button id="cursorForceBtn">Cursor: Grab</button>
     </div>
@@ -458,9 +525,9 @@
 
   <aside class="custom-drawer open" id="customDrawer" aria-label="Customize Your JellyBro">
     <h2>Customize JellyBro</h2>
-    <div class="unlock-hint" id="unlockHint">Bank runs to unlock more gear by total score.</div>
+    <div class="unlock-hint" id="unlockHint">Long-term progression: gear and permanent perks unlock only through lifetime milestones. Banked Points cannot buy locked gear. Banking pays 10% into your spendable wallet. Gear unlocks are permanent lifetime milestones.</div>
     <div class="active-perks-strip" id="activePerksStrip">
-      <div class="active-perks-title">Active Gear Perks (0)</div>
+      <div class="active-perks-title" id="activePerksTitle">Active Gear Perks (0)</div>
       <div class="active-perks-tags" id="activePerksTags"></div>
     </div>
     <div class="acc-grid" id="accGrid"></div>
@@ -477,7 +544,7 @@
   <aside class="board-drawer open" id="boardDrawer" aria-label="Global Top 25 Cumulative Leaderboard">
     <div class="board-header">
       <h2>Global Top 25 (Cumulative)</h2>
-      <span id="myTotalBadge" class="score-pill">My Total: 0</span>
+      <span id="myTotalBadge" class="score-pill">Bank: 0 · Total: 0</span>
     </div>
     <div class="board-save-row">
       <input id="usernameInput" type="text" maxlength="20" placeholder="Custom username..." aria-label="Custom username" />
@@ -490,7 +557,7 @@
   <div class="toast" id="unlockToast" role="status" aria-live="polite"></div>
 
   <div class="hud-bottom">
-    Drag JellyBros or bumpers · Grab glowing powerup orbs · Bank runs to unlock accessories &amp; perks
+    Drag JellyBros or bumpers · Grab glowing powerup orbs · Right-click to add/remove bumper · Bank runs to spend &amp; climb Top 25
   </div>
 
   <script type="module">
@@ -510,13 +577,10 @@
       measurementId: 'G-6KX942SMKP'
     };
 
-    // Data-driven Accessories Registry: all 30 items have unique perk objects & drawing routines.
+    // Data-driven Accessories Registry (30 items, each with its own unique perk)
     const ACCESSORIES = [
       {
-        id: 'sunglasses',
-        label: 'Sunglasses',
-        unlock: 0,
-        starterOn: true,
+        id: 'sunglasses', label: 'Sunglasses', unlock: 0, starterOn: true,
         perk: { perkTitle: 'Cool Glare', perkDesc: '+10% hoop score', hoopMult: 0.10 },
         draw(ctx, r) {
           ctx.fillStyle = '#09090b'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.2;
@@ -532,10 +596,7 @@
         }
       },
       {
-        id: 'mustache',
-        label: 'Mustache',
-        unlock: 0,
-        starterOn: true,
+        id: 'mustache', label: 'Mustache', unlock: 0, starterOn: true,
         perk: { perkTitle: 'Stache Momentum', perkDesc: '+12% wall velocity retention', wallRetentionBonus: 0.12 },
         draw(ctx, r) {
           ctx.fillStyle = '#1e1b18';
@@ -549,11 +610,8 @@
         }
       },
       {
-        id: 'cigar',
-        label: 'Cigar',
-        unlock: 250,
-        starterOn: false,
-        perk: { perkTitle: 'Smoke Screen', perkDesc: 'Score-boosting smoke & +8% combo window', smokeScore: true, comboWindowMult: 0.08 },
+        id: 'cigar', label: 'Cigar', unlock: 3000, starterOn: false,
+        perk: { perkTitle: 'Smoke Screen', perkDesc: '+5 smoke pts/1.6s & +8% combo', smokeScore: true, comboWindowMult: 0.08 },
         draw(ctx, r) {
           ctx.save();
           ctx.translate(r * 0.14, r * 0.36);
@@ -569,10 +627,7 @@
         }
       },
       {
-        id: 'propeller',
-        label: 'Propeller Cap',
-        unlock: 400,
-        starterOn: false,
+        id: 'propeller', label: 'Propeller Cap', unlock: 4800, starterOn: false,
         perk: { perkTitle: 'Lift Off', perkDesc: '-35% gravity pull', gravityReduction: 0.35 },
         draw(ctx, r) {
           ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2;
@@ -584,11 +639,8 @@
         }
       },
       {
-        id: 'bowtie',
-        label: 'Bow Tie',
-        unlock: 500,
-        starterOn: false,
-        perk: { perkTitle: 'Dapper Bounce', perkDesc: '+18% bumper bounce impulse', bumperBounceMult: 0.18 },
+        id: 'bowtie', label: 'Bow Tie', unlock: 6000, starterOn: false,
+        perk: { perkTitle: 'Dapper Bounce', perkDesc: '+18% bumper bounce', bumperBounceMult: 0.18 },
         draw(ctx, r) {
           ctx.fillStyle = '#e11d48'; ctx.strokeStyle = '#881337'; ctx.lineWidth = 1.8;
           ctx.beginPath();
@@ -599,11 +651,8 @@
         }
       },
       {
-        id: 'headband',
-        label: 'Sweatband',
-        unlock: 650,
-        starterOn: false,
-        perk: { perkTitle: 'Grip Lock', perkDesc: 'Stronger cursor drag grip', grabResponsivenessMult: 0.35 },
+        id: 'headband', label: 'Sweatband', unlock: 7800, starterOn: false,
+        perk: { perkTitle: 'Grip Lock', perkDesc: '+35% cursor drag grip', grabResponsivenessMult: 0.35 },
         draw(ctx, r) {
           ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 1.8;
           ctx.beginPath(); ctx.roundRect(-r * 0.76, -r * 0.52, r * 1.52, r * 0.18, 8); ctx.fill(); ctx.stroke();
@@ -611,10 +660,7 @@
         }
       },
       {
-        id: 'eyepatch',
-        label: 'Eyepatch',
-        unlock: 800,
-        starterOn: false,
+        id: 'eyepatch', label: 'Eyepatch', unlock: 9600, starterOn: false,
         perk: { perkTitle: 'Deadeye', perkDesc: '+14px hoop forgiveness', hoopRadiusBonus: 14 },
         draw(ctx, r) {
           ctx.strokeStyle = '#09090b'; ctx.lineWidth = 3;
@@ -623,11 +669,8 @@
         }
       },
       {
-        id: 'catears',
-        label: 'Cat Ears',
-        unlock: 1000,
-        starterOn: false,
-        perk: { perkTitle: 'Nine Lives Combo', perkDesc: 'Combo decays 30% slower', comboDecaySlow: 0.30 },
+        id: 'catears', label: 'Cat Ears', unlock: 12000, starterOn: false,
+        perk: { perkTitle: 'Nine Lives', perkDesc: 'Combo decays 30% slower', comboDecaySlow: 0.30 },
         draw(ctx, r) {
           for (const side of [-1, 1]) {
             ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
@@ -638,10 +681,7 @@
         }
       },
       {
-        id: 'partyhat',
-        label: 'Party Hat',
-        unlock: 1200,
-        starterOn: false,
+        id: 'partyhat', label: 'Party Hat', unlock: 14400, starterOn: false,
         perk: { perkTitle: 'Confetti Burst', perkDesc: '+35 flat pts per hoop', flatHoopBonus: 35 },
         draw(ctx, r) {
           ctx.fillStyle = '#ec4899'; ctx.strokeStyle = '#831843'; ctx.lineWidth = 2;
@@ -650,10 +690,7 @@
         }
       },
       {
-        id: 'snorkel',
-        label: 'Snorkel',
-        unlock: 1400,
-        starterOn: false,
+        id: 'snorkel', label: 'Snorkel', unlock: 16800, starterOn: false,
         perk: { perkTitle: 'Hydro Glide', perkDesc: 'Lower fluid drag (0.994)', dragOverride: 0.994 },
         draw(ctx, r) {
           ctx.strokeStyle = '#f97316'; ctx.lineWidth = r * 0.11; ctx.lineCap = 'round';
@@ -663,10 +700,7 @@
         }
       },
       {
-        id: 'tophat',
-        label: 'Top Hat',
-        unlock: 1500,
-        starterOn: false,
+        id: 'tophat', label: 'Top Hat', unlock: 18000, starterOn: false,
         perk: { perkTitle: 'High Society', perkDesc: '+15% banked run bonus', bankBonusMult: 0.15 },
         draw(ctx, r) {
           ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
@@ -676,10 +710,7 @@
         }
       },
       {
-        id: 'cowboy',
-        label: 'Cowboy Hat',
-        unlock: 1750,
-        starterOn: false,
+        id: 'cowboy', label: 'Cowboy Hat', unlock: 21000, starterOn: false,
         perk: { perkTitle: 'Lasso Pull', perkDesc: '+0.08 hoop magnet pull', magnetPullBonus: 0.08 },
         draw(ctx, r) {
           ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
@@ -689,10 +720,7 @@
         }
       },
       {
-        id: 'nerdglasses',
-        label: 'Nerd Glasses',
-        unlock: 2000,
-        starterOn: false,
+        id: 'nerdglasses', label: 'Nerd Glasses', unlock: 24000, starterOn: false,
         perk: { perkTitle: 'Big Brain', perkDesc: '+20% orb pickup & drift', orbPickupMult: 0.20, orbDriftBonus: 0.06 },
         draw(ctx, r) {
           ctx.fillStyle = 'rgba(255, 255, 255, 0.18)'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
@@ -703,11 +731,8 @@
         }
       },
       {
-        id: 'monocle',
-        label: 'Monocle',
-        unlock: 2200,
-        starterOn: false,
-        perk: { perkTitle: 'Crit Shot', perkDesc: '20% chance for 2x hoop pts', critChance: 0.20 },
+        id: 'monocle', label: 'Monocle', unlock: 26400, starterOn: false,
+        perk: { perkTitle: 'Crit Shot', perkDesc: '20% chance for 2x hoop', critChance: 0.20 },
         draw(ctx, r) {
           ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.6;
           ctx.beginPath(); ctx.arc(r * 0.28, -r * 0.05, r * 0.22, 0, Math.PI * 2); ctx.stroke();
@@ -716,11 +741,8 @@
         }
       },
       {
-        id: 'devilhorns',
-        label: 'Devil Horns',
-        unlock: 2400,
-        starterOn: false,
-        perk: { perkTitle: 'Hellfire Bumper', perkDesc: '+25% bumper bounce & shockwaves', bumperBounceMult: 0.25, hellfireShockwave: true },
+        id: 'devilhorns', label: 'Devil Horns', unlock: 28800, starterOn: false,
+        perk: { perkTitle: 'Hellfire Bumper', perkDesc: '+25% bounce & shockwave', bumperBounceMult: 0.25, hellfireShockwave: true },
         draw(ctx, r) {
           ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
           for (const side of [-1, 1]) {
@@ -729,11 +751,8 @@
         }
       },
       {
-        id: 'chefhat',
-        label: 'Chef Toque',
-        unlock: 2650,
-        starterOn: false,
-        perk: { perkTitle: 'Spice Rack', perkDesc: '+25% powerup orb durations', powerupDurationMult: 0.25 },
+        id: 'chefhat', label: 'Chef Toque', unlock: 31800, starterOn: false,
+        perk: { perkTitle: 'Spice Rack', perkDesc: '+25% powerup durations', powerupDurationMult: 0.25 },
         draw(ctx, r) {
           ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.roundRect(-r * 0.44, -r * 1.12, r * 0.88, r * 0.34, 5); ctx.fill(); ctx.stroke();
@@ -743,11 +762,8 @@
         }
       },
       {
-        id: 'viking',
-        label: 'Viking Helm',
-        unlock: 2850,
-        starterOn: false,
-        perk: { perkTitle: 'Shield Wall', perkDesc: 'Wall shockwaves & dent recovery', shieldWall: true },
+        id: 'viking', label: 'Viking Helm', unlock: 34200, starterOn: false,
+        perk: { perkTitle: 'Shield Wall', perkDesc: 'Wall ripples & dent recovery', shieldWall: true },
         draw(ctx, r) {
           ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
           for (const side of [-1, 1]) {
@@ -758,11 +774,8 @@
         }
       },
       {
-        id: 'headphones',
-        label: 'Headphones',
-        unlock: 3000,
-        starterOn: false,
-        perk: { perkTitle: 'Bass Drop', perkDesc: 'Hoop scores push bumpers away', bassDropShockwave: true },
+        id: 'headphones', label: 'Headphones', unlock: 36000, starterOn: false,
+        perk: { perkTitle: 'Bass Drop', perkDesc: 'Hoops push bumpers away', bassDropShockwave: true },
         draw(ctx, r) {
           ctx.strokeStyle = '#1e293b'; ctx.lineWidth = r * 0.14;
           ctx.beginPath(); ctx.arc(0, -r * 0.06, r * 0.96, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
@@ -773,11 +786,8 @@
         }
       },
       {
-        id: 'sprout',
-        label: 'Leaf Sprout',
-        unlock: 3250,
-        starterOn: false,
-        perk: { perkTitle: 'Photosynth', perkDesc: '+2 score / 2s while moving', photosynthRate: 2 },
+        id: 'sprout', label: 'Leaf Sprout', unlock: 39000, starterOn: false,
+        perk: { perkTitle: 'Photosynth', perkDesc: '+2 pts / 2s while moving', photosynthRate: 2 },
         draw(ctx, r) {
           ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 3.5;
           ctx.beginPath(); ctx.moveTo(0, -r * 0.84); ctx.quadraticCurveTo(r * 0.06, -r * 1.24, 0, -r * 1.38); ctx.stroke();
@@ -788,10 +798,7 @@
         }
       },
       {
-        id: 'visor',
-        label: 'Cyber Visor',
-        unlock: 3500,
-        starterOn: false,
+        id: 'visor', label: 'Cyber Visor', unlock: 42000, starterOn: false,
         perk: { perkTitle: 'Overclock', perkDesc: '+15% cursor pull/push force', cursorForceMult: 0.15 },
         draw(ctx, r) {
           ctx.save();
@@ -801,22 +808,16 @@
         }
       },
       {
-        id: 'necktie',
-        label: 'Power Tie',
-        unlock: 3800,
-        starterOn: false,
-        perk: { perkTitle: 'Overtime', perkDesc: '+1s combo window per stack (cap +4s)', overtimePerComboMs: 1000 },
+        id: 'necktie', label: 'Power Tie', unlock: 45600, starterOn: false,
+        perk: { perkTitle: 'Overtime', perkDesc: '+1s combo/stack (cap +4s)', overtimePerComboMs: 1000 },
         draw(ctx, r) {
           ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.8;
           ctx.beginPath(); ctx.moveTo(-r * 0.1, r * 0.56); ctx.lineTo(r * 0.1, r * 0.56); ctx.lineTo(r * 0.16, r * 1.08); ctx.lineTo(0, r * 1.24); ctx.lineTo(-r * 0.16, r * 1.08); ctx.closePath(); ctx.fill(); ctx.stroke();
         }
       },
       {
-        id: 'antennae',
-        label: 'Alien Feelers',
-        unlock: 4000,
-        starterOn: false,
-        perk: { perkTitle: 'Signal Boost', perkDesc: 'Powerup orbs spawn 25% faster', orbSpawnMult: 0.75 },
+        id: 'antennae', label: 'Alien Feelers', unlock: 48000, starterOn: false,
+        perk: { perkTitle: 'Signal Boost', perkDesc: 'Orbs spawn 25% faster', orbSpawnMult: 0.75 },
         draw(ctx, r) {
           ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.fillStyle = '#bbf7d0';
           for (const side of [-1, 1]) {
@@ -826,11 +827,8 @@
         }
       },
       {
-        id: 'halo',
-        label: 'Halo',
-        unlock: 4200,
-        starterOn: false,
-        perk: { perkTitle: 'Divine Grace', perkDesc: 'Combo floor at x2 once reached', comboFloor: 2 },
+        id: 'halo', label: 'Halo', unlock: 50400, starterOn: false,
+        perk: { perkTitle: 'Divine Grace', perkDesc: 'Combo floor x2 once hit', comboFloor: 2 },
         draw(ctx, r) {
           ctx.save();
           ctx.strokeStyle = '#fde047'; ctx.shadowColor = 'rgba(253, 224, 71, 0.75)'; ctx.shadowBlur = 12; ctx.lineWidth = Math.max(3, r * 0.09);
@@ -839,11 +837,8 @@
         }
       },
       {
-        id: 'piratehat',
-        label: 'Pirate Tricorne',
-        unlock: 4500,
-        starterOn: false,
-        perk: { perkTitle: 'Plunder', perkDesc: '+50% bonus pts from orb pickups', orbBonusMult: 0.50 },
+        id: 'piratehat', label: 'Pirate Tricorne', unlock: 54000, starterOn: false,
+        perk: { perkTitle: 'Plunder', perkDesc: '+50% pts from orb pickups', orbBonusMult: 0.50 },
         draw(ctx, r) {
           ctx.fillStyle = '#18181b'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(-r * 0.86, -r * 0.78); ctx.quadraticCurveTo(0, -r * 1.48, r * 0.86, -r * 0.78); ctx.quadraticCurveTo(0, -r * 0.94, -r * 0.86, -r * 0.78); ctx.fill(); ctx.stroke();
@@ -851,11 +846,8 @@
         }
       },
       {
-        id: 'bunnyears',
-        label: 'Bunny Ears',
-        unlock: 4800,
-        starterOn: false,
-        perk: { perkTitle: 'Hop Spring', perkDesc: 'Periodic upward hop w/ Gravity ON', hopImpulse: 10.5 },
+        id: 'bunnyears', label: 'Bunny Ears', unlock: 57600, starterOn: false,
+        perk: { perkTitle: 'Hop Spring', perkDesc: 'Auto-hop w/ Gravity ON', hopImpulse: 10.5 },
         draw(ctx, r) {
           for (const side of [-1, 1]) {
             ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
@@ -865,11 +857,8 @@
         }
       },
       {
-        id: 'wizard',
-        label: 'Wizard Hat',
-        unlock: 5200,
-        starterOn: false,
-        perk: { perkTitle: 'Arcane Orb', perkDesc: 'Orbs gently home toward JellyBro', orbHomePull: 0.12 },
+        id: 'wizard', label: 'Wizard Hat', unlock: 62400, starterOn: false,
+        perk: { perkTitle: 'Arcane Orb', perkDesc: 'Orbs home toward JellyBro', orbHomePull: 0.12 },
         draw(ctx, r) {
           ctx.fillStyle = '#312e81'; ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.ellipse(0, -r * 0.86, r * 0.72, r * 0.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -878,11 +867,8 @@
         }
       },
       {
-        id: 'goldchain',
-        label: 'Gold Chain',
-        unlock: 5500,
-        starterOn: false,
-        perk: { perkTitle: 'Bling Aura', perkDesc: '+20% hoop score when speed > 9', fastHoopMult: 0.20 },
+        id: 'goldchain', label: 'Gold Chain', unlock: 66000, starterOn: false,
+        perk: { perkTitle: 'Bling Aura', perkDesc: '+20% hoop score (spd > 9)', fastHoopMult: 0.20 },
         draw(ctx, r) {
           ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
           ctx.beginPath(); ctx.arc(0, r * 0.24, r * 0.54, Math.PI * 0.2, Math.PI * 0.8); ctx.stroke();
@@ -890,11 +876,8 @@
         }
       },
       {
-        id: 'crown',
-        label: 'Crown',
-        unlock: 6000,
-        starterOn: false,
-        perk: { perkTitle: 'Royal Decree', perkDesc: '+25% hoop score & golden aura', hoopMult: 0.25, royalAura: true },
+        id: 'crown', label: 'Crown', unlock: 72000, starterOn: false,
+        perk: { perkTitle: 'Royal Decree', perkDesc: '+25% hoop & golden aura', hoopMult: 0.25, royalAura: true },
         draw(ctx, r) {
           ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
           ctx.beginPath();
@@ -904,11 +887,8 @@
         }
       },
       {
-        id: 'samurai',
-        label: 'Samurai Crest',
-        unlock: 7000,
-        starterOn: false,
-        perk: { perkTitle: 'Iaido Dash', perkDesc: 'Scramble grants 1.5x score surge', scrambleSurgeMs: 6500 },
+        id: 'samurai', label: 'Samurai Crest', unlock: 84000, starterOn: false,
+        perk: { perkTitle: 'Iaido Dash', perkDesc: 'Scramble grants 1.5x surge', scrambleSurgeMs: 6500 },
         draw(ctx, r) {
           ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(0, -r * 0.7, r * 0.64, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -917,12 +897,8 @@
         }
       },
       {
-        id: 'astronaut',
-        label: 'Astro Dome',
-        unlock: 8500,
-        starterOn: false,
-        overlay: true,
-        perk: { perkTitle: 'Zero-G Suit', perkDesc: '-65% gravity & +10px hoop grace', gravityReduction: 0.65, hoopRadiusBonus: 10 },
+        id: 'astronaut', label: 'Astro Dome', unlock: 102000, starterOn: false, overlay: true,
+        perk: { perkTitle: 'Zero-G Suit', perkDesc: '-65% grav & +10px grace', gravityReduction: 0.65, hoopRadiusBonus: 10 },
         draw(ctx, r) {
           ctx.save();
           ctx.strokeStyle = 'rgba(224, 242, 254, 0.85)'; ctx.fillStyle = 'rgba(186, 230, 253, 0.12)'; ctx.lineWidth = 3;
@@ -934,26 +910,80 @@
       }
     ];
 
-    // Arena Powerups Registry
     const POWERUPS = {
       magnet: { label: 'Hoop Magnet', short: 'MAGNET', color: '#38bdf8', durationMs: 9000 },
       jumbo:  { label: 'Mega Bro',    short: 'MEGA',   color: '#a855f7', durationMs: 8000 },
       double: { label: '2x Combo',    short: '2X',     color: '#fbbf24', durationMs: 10000 }
     };
 
-    // Permanent Perks Registry (score-gated, toggleable)
     const PERMANENT_PERKS = [
-      { id: 'magnet_core', label: 'Magnet Core', unlock: 1000, pull: 0.14 },
-      { id: 'bigger_bro',  label: 'Bigger Bro',  unlock: 2500, radiusMult: 1.12 },
-      { id: 'combo_grip',  label: 'Combo Grip',  unlock: 5000, comboWindowMs: 7500 }
+      { id: 'magnet_core', label: 'Magnet Core', unlock: 12000, pull: 0.14 },
+      { id: 'bigger_bro',  label: 'Bigger Bro',  unlock: 30000, radiusMult: 1.12 },
+      { id: 'combo_grip',  label: 'Combo Grip',  unlock: 60000, comboWindowMs: 7500 }
     ];
+
+    // Competitive progression: stretch the full collection into a long-term grind.
+    // Keep the leaderboard's raw score intact; only unlock milestones are scaled.
+    ACCESSORIES.forEach(item => { item.unlock = Math.round(item.unlock * 100); });
+    PERMANENT_PERKS.forEach(item => { item.unlock = Math.round(item.unlock * 100); });
+
+    const PRESETS = {
+      jelly:  { core: '#38bdf8', deep: '#0284c7', glow: '56, 189, 248',  hi: '#e0f2fe' },
+      mint:   { core: '#34d399', deep: '#059669', glow: '52, 211, 153',  hi: '#d1fae5' },
+      plasma: { core: '#f472b6', deep: '#db2777', glow: '244, 114, 182', hi: '#fce7f3' },
+      amber:  { core: '#fbbf24', deep: '#d97706', glow: '251, 191, 36',  hi: '#fef3c7' }
+    };
 
     const PLAYER_ID_KEY = 'jellybro_player_id_v1';
     const USER_KEY = 'jellybro_username_v1';
     const LOCAL_BOARD_KEY = 'jellybro_local_totals_v1';
     const LOOK_KEY = 'jellybro_look_v1';
     const PERK_KEY = 'jellybro_perks_v1';
+    const WALLET_KEY = 'jellybro_wallet_v1';
 
+    const ECONOMY_COSTS = {
+      bumper: 2500,
+      orbSurge: 4000,
+      shockwave: 2000
+    };
+
+    // DOM References
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const scoreHud = document.getElementById('scoreHud');
+    const bankHud = document.getElementById('bankHud');
+    const presetSelect = document.getElementById('presetSelect');
+    const customToggleBtn = document.getElementById('customToggleBtn');
+    const addIslandBtn = document.getElementById('addIslandBtn');
+    const bumperModeBtn = document.getElementById('bumperModeBtn');
+    const spawnOrbBtn = document.getElementById('spawnOrbBtn');
+    const shockwaveBtn = document.getElementById('shockwaveBtn');
+    const gravityBtn = document.getElementById('gravityBtn');
+    const cursorForceBtn = document.getElementById('cursorForceBtn');
+    const stiffSlider = document.getElementById('stiffSlider');
+    const dampSlider = document.getElementById('dampSlider');
+    const boardToggleBtn = document.getElementById('boardToggleBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const scrambleBtn = document.getElementById('scrambleBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const powerupBar = document.getElementById('powerupBar');
+    const customDrawer = document.getElementById('customDrawer');
+    const unlockHint = document.getElementById('unlockHint');
+    const activePerksTitle = document.getElementById('activePerksTitle');
+    const activePerksTags = document.getElementById('activePerksTags');
+    const accGrid = document.getElementById('accGrid');
+    const perkGrid = document.getElementById('perkGrid');
+    const randomLookBtn = document.getElementById('randomLookBtn');
+    const unequipAllBtn = document.getElementById('unequipAllBtn');
+    const boardDrawer = document.getElementById('boardDrawer');
+    const myTotalBadge = document.getElementById('myTotalBadge');
+    const usernameInput = document.getElementById('usernameInput');
+    const saveScoreBtn = document.getElementById('saveScoreBtn');
+    const boardStatus = document.getElementById('boardStatus');
+    const boardList = document.getElementById('boardList');
+    const unlockToast = document.getElementById('unlockToast');
+
+    // Storage helpers
     function getPlayerId() {
       let id = localStorage.getItem(PLAYER_ID_KEY);
       if (!id) {
@@ -963,26 +993,19 @@
       return id;
     }
 
-    const playerId = getPlayerId();
-    const usernameInput = document.getElementById('usernameInput');
-    const boardStatus = document.getElementById('boardStatus');
-    const myTotalBadge = document.getElementById('myTotalBadge');
-    const unlockHint = document.getElementById('unlockHint');
-    const unlockToast = document.getElementById('unlockToast');
-    const accGrid = document.getElementById('accGrid');
-    const perkGrid = document.getElementById('perkGrid');
-    const powerupBar = document.getElementById('powerupBar');
-    const activePerksTitle = document.querySelector('.active-perks-title');
-    const activePerksTags = document.getElementById('activePerksTags');
+    const defaultAccessories = Object.fromEntries(ACCESSORIES.map(a => [a.id, !!a.starterOn]));
 
-    let toastTimer = null;
-    function showToast(message) {
-      unlockToast.textContent = message;
-      unlockToast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        unlockToast.classList.remove('show');
-      }, 3400);
+    function loadLook() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null');
+        if (saved && saved.accessories) {
+          return {
+            preset: PRESETS[saved.preset] ? saved.preset : 'jelly',
+            accessories: { ...defaultAccessories, ...saved.accessories }
+          };
+        }
+      } catch (_) {}
+      return { preset: 'jelly', accessories: { ...defaultAccessories } };
     }
 
     function loadEnabledPerks() {
@@ -995,20 +1018,157 @@
       return Object.fromEntries(PERMANENT_PERKS.map(p => [p.id, true]));
     }
 
+    function loadWallet() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(WALLET_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          const legacyWallet = saved.economyVersion !== 2;
+          return {
+            // Convert old, overly generous balances to the new 10% payout economy once.
+            bankedPoints: Math.floor(Math.max(0, Number(saved.bankedPoints || 0)) * (legacyWallet ? 0.10 : 0.25)),
+            spentPoints: Math.max(0, Number(saved.spentPoints || 0)),
+            unlockedGear: Array.isArray(saved.unlockedGear) ? saved.unlockedGear : [],
+            economyVersion: 2
+          };
+        }
+      } catch (_) {}
+      return { bankedPoints: 0, spentPoints: 0, unlockedGear: [], economyVersion: 2 };
+    }
+
+    const playerId = getPlayerId();
+    const userLook = loadLook();
     const enabledPerks = loadEnabledPerks();
-    function saveEnabledPerks() {
-      try { localStorage.setItem(PERK_KEY, JSON.stringify(enabledPerks)); } catch (_) {}
+    const wallet = loadWallet();
+    try { localStorage.setItem(WALLET_KEY, JSON.stringify(wallet)); } catch (_) {}
+
+    function saveLook() { try { localStorage.setItem(LOOK_KEY, JSON.stringify(userLook)); } catch (_) {} }
+    function saveEnabledPerks() { try { localStorage.setItem(PERK_KEY, JSON.stringify(enabledPerks)); } catch (_) {} }
+    function saveWallet() { try { localStorage.setItem(WALLET_KEY, JSON.stringify(wallet)); } catch (_) {} }
+
+    usernameInput.value = localStorage.getItem(USER_KEY) || '';
+
+    // Core app state
+    const state = {
+      width: window.innerWidth,
+      height: window.innerHeight,
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      preset: PRESETS[userLook.preset] || PRESETS.jelly,
+      stiffness: 0.11,
+      damping: 0.90,
+      gravity: false,
+      cursorMode: 'grab',
+      dropBumperNext: false,
+      soundEnabled: true,
+      runScore: 0,
+      combo: 1,
+      comboReachedFloor: false,
+      lastScoreTime: 0,
+      lastPhotosynthTime: 0,
+      lastSmokeScoreTime: 0,
+      lastHopTime: 0,
+      surgeUntil: 0,
+      pointer: { x: -9999, y: -9999, down: false, dragIsland: null, dragBumper: null, offsetX: 0, offsetY: 0 },
+      islands: [],
+      bumpers: [],
+      particles: [],
+      ripples: [],
+      decals: [],
+      orbs: [],
+      nextOrbSpawn: 0,
+      activePowerups: {},
+      hoop: { x: 0, y: 0, r: 58, angle: 0, flash: 0 }
+    };
+
+    let boardEntries = [];
+    let myTotalScore = 0;
+
+    // Economy helpers (wallet is strictly separate from lifetime totalScore)
+    function getJellyBroCost() {
+      const extraBros = Math.max(0, state.islands.length - 1);
+      return 600 + extraBros * 450;
+    }
+
+    function getAccessoryBuyCost(acc) {
+      if (!acc || acc.unlock === 0) return 0;
+      return Math.max(5000, Math.round(acc.unlock * 1.25));
+    }
+
+    function getUnlockReq(id) {
+      return ACCESSORIES.find(a => a.id === id)?.unlock ?? 0;
+    }
+
+    function isUnlocked(id) {
+      return myTotalScore >= getUnlockReq(id);
     }
 
     function isPerkUnlocked(perk) {
       return myTotalScore >= perk.unlock;
     }
 
+    let toastTimer = null;
+    function showToast(message) {
+      unlockToast.textContent = message;
+      unlockToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        unlockToast.classList.remove('show');
+      }, 3200);
+    }
+
+    function sanitizeName(raw) {
+      return (raw || '').trim().replace(/\s+/g, ' ').slice(0, 20) || 'Anonymous';
+    }
+
+    // Audio
+    let audioCtx = null;
+    function playBloop(speed = 5, radius = 56, type = 'sine') {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const baseFreq = Math.max(140, Math.min(720, 560 - radius * 2.2 + speed * 14));
+        osc.type = type;
+        osc.frequency.setValueAtTime(baseFreq * 0.72, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.9, now + 0.17);
+        const vol = Math.min(0.16, 0.04 + speed * 0.008);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } catch (_) {}
+    }
+
+    // Firebase setup with safe error handling
+    const hasFirebaseConfig =
+      FIREBASE_CONFIG.databaseURL &&
+      !FIREBASE_CONFIG.databaseURL.includes('YOUR_PROJECT') &&
+      FIREBASE_CONFIG.apiKey !== 'YOUR_API_KEY';
+
+    let db = null;
+    try {
+      if (hasFirebaseConfig) {
+        const app = initializeApp(FIREBASE_CONFIG);
+        db = getDatabase(app);
+        boardStatus.textContent = 'Connected to Firebase Realtime Database';
+      } else {
+        boardStatus.textContent = 'Local mode (missing Firebase config)';
+      }
+    } catch (err) {
+      db = null;
+      boardStatus.textContent = 'Local mode (Firebase unavailable)';
+    }
+
     function getPermanentBonuses(totalScore) {
       let magnetPull = 0;
       let radiusMult = 1;
       let comboWindowMs = 4500;
-
       for (const perk of PERMANENT_PERKS) {
         if (totalScore < perk.unlock || !enabledPerks[perk.id]) continue;
         if (perk.pull) magnetPull += perk.pull;
@@ -1099,6 +1259,51 @@
       return summary;
     }
 
+    function syncWalletHud() {
+      const bank = Math.max(0, Number(wallet.bankedPoints || 0));
+      bankHud.textContent = `Bank: ${bank.toLocaleString()}`;
+      myTotalBadge.textContent = `Bank: ${bank.toLocaleString()} · Total: ${myTotalScore.toLocaleString()}`;
+
+      const broCost = getJellyBroCost();
+      const atCap = state.islands.length >= 6;
+      addIslandBtn.textContent = atCap ? '+ JellyBro (MAX)' : `+ JellyBro (${broCost})`;
+      addIslandBtn.disabled = atCap;
+      addIslandBtn.classList.toggle('insufficient', !atCap && bank < broCost);
+      addIslandBtn.title = atCap ? 'Max 6 JellyBros in arena' : `Spend ${broCost} banked pts to add another JellyBro`;
+
+      bumperModeBtn.textContent = `Drop Bumper (${ECONOMY_COSTS.bumper})`;
+      bumperModeBtn.classList.toggle('insufficient', bank < ECONOMY_COSTS.bumper);
+      bumperModeBtn.title = `Spend ${ECONOMY_COSTS.bumper} banked pts to drop a bumper`;
+
+      spawnOrbBtn.textContent = `Orb Surge (${ECONOMY_COSTS.orbSurge})`;
+      spawnOrbBtn.disabled = bank < ECONOMY_COSTS.orbSurge;
+      spawnOrbBtn.classList.toggle('insufficient', bank < ECONOMY_COSTS.orbSurge);
+
+      shockwaveBtn.textContent = `Shockwave (${ECONOMY_COSTS.shockwave})`;
+      shockwaveBtn.disabled = bank < ECONOMY_COSTS.shockwave;
+      shockwaveBtn.classList.toggle('insufficient', bank < ECONOMY_COSTS.shockwave);
+    }
+
+    function spendBankedPoints(cost, reasonLabel) {
+      const amount = Math.max(0, Math.round(cost));
+      if (amount === 0) return true;
+      if (wallet.bankedPoints < amount) {
+        const need = amount - wallet.bankedPoints;
+        showToast(`Need ${need.toLocaleString()} more banked pts for ${reasonLabel}`);
+        boardStatus.textContent = `Need ${need.toLocaleString()} more banked pts for ${reasonLabel}.`;
+        playBloop(3, 70, 'triangle');
+        return false;
+      }
+
+      // Deduct from spendable wallet ONLY; lifetime totalScore (leaderboard rank) stays intact!
+      wallet.bankedPoints -= amount;
+      wallet.spentPoints += amount;
+      saveWallet();
+      syncWalletHud();
+      syncLookUI();
+      return true;
+    }
+
     function renderActivePerksStrip() {
       const equipped = getEquippedAccessories();
       activePerksTitle.textContent = `Active Gear Perks (${equipped.length})`;
@@ -1113,7 +1318,7 @@
       for (const acc of equipped) {
         const chip = document.createElement('span');
         chip.className = 'perk-chip';
-        chip.textContent = `${acc.perk.perkTitle}`;
+        chip.textContent = acc.perk.perkTitle;
         chip.title = `${acc.label}: ${acc.perk.perkDesc}`;
         activePerksTags.appendChild(chip);
       }
@@ -1149,11 +1354,11 @@
       }
     }
 
-    // Build all 30 accessory buttons dynamically from ACCESSORIES registry
     function buildAccessoryButtons() {
       accGrid.innerHTML = '';
       for (const acc of ACCESSORIES) {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.dataset.acc = acc.id;
         btn.title = `${acc.label} — ${acc.perk.perkTitle}: ${acc.perk.perkDesc}`;
 
@@ -1175,121 +1380,17 @@
 
         btn.append(nameEl, perkTitleEl, perkDescEl, req);
         btn.addEventListener('click', () => {
-          if (!isUnlocked(acc.id)) return;
+          if (!isUnlocked(acc.id)) {
+            const remaining = Math.max(0, getUnlockReq(acc.id) - myTotalScore);
+            showToast(`${acc.label} is a milestone unlock. Earn ${remaining.toLocaleString()} more lifetime points.`);
+            return;
+          }
           userLook.accessories[acc.id] = !userLook.accessories[acc.id];
           saveLook();
           syncLookUI();
           playBloop(9, 44, 'sine');
         });
         accGrid.appendChild(btn);
-      }
-    }
-
-    usernameInput.value = localStorage.getItem(USER_KEY) || '';
-
-    const hasFirebaseConfig =
-      FIREBASE_CONFIG.databaseURL &&
-      !FIREBASE_CONFIG.databaseURL.includes('YOUR_PROJECT') &&
-      FIREBASE_CONFIG.apiKey !== 'YOUR_API_KEY';
-
-    let db = null;
-    if (hasFirebaseConfig) {
-      const app = initializeApp(FIREBASE_CONFIG);
-      db = getDatabase(app);
-      boardStatus.textContent = 'Connected to Firebase Realtime Database';
-    } else {
-      boardStatus.textContent = 'Local mode (missing Firebase config)';
-    }
-
-    const canvas = document.getElementById('stage');
-    const ctx = canvas.getContext('2d');
-
-    const PRESETS = {
-      jelly:  { core: '#38bdf8', deep: '#0284c7', glow: '56, 189, 248',  hi: '#e0f2fe' },
-      mint:   { core: '#34d399', deep: '#059669', glow: '52, 211, 153',  hi: '#d1fae5' },
-      plasma: { core: '#f472b6', deep: '#db2777', glow: '244, 114, 182', hi: '#fce7f3' },
-      amber:  { core: '#fbbf24', deep: '#d97706', glow: '251, 191, 36',  hi: '#fef3c7' }
-    };
-
-    const defaultAccessories = Object.fromEntries(ACCESSORIES.map(a => [a.id, !!a.starterOn]));
-
-    function loadLook() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null');
-        if (saved && saved.accessories) {
-          return {
-            preset: PRESETS[saved.preset] ? saved.preset : 'jelly',
-            accessories: { ...defaultAccessories, ...saved.accessories }
-          };
-        }
-      } catch (_) {}
-      return { preset: 'jelly', accessories: { ...defaultAccessories } };
-    }
-
-    const userLook = loadLook();
-    function saveLook() { try { localStorage.setItem(LOOK_KEY, JSON.stringify(userLook)); } catch (_) {} }
-
-    const state = {
-      width: window.innerWidth,
-      height: window.innerHeight,
-      dpr: Math.min(window.devicePixelRatio || 1, 2),
-      preset: PRESETS[userLook.preset],
-      stiffness: 0.11,
-      damping: 0.90,
-      gravity: false,
-      cursorMode: 'grab',
-      dropBumperNext: false,
-      soundEnabled: true,
-      runScore: 0,
-      combo: 1,
-      comboReachedFloor: false,
-      lastScoreTime: 0,
-      lastPhotosynthTime: 0,
-      lastSmokeScoreTime: 0,
-      lastHopTime: 0,
-      surgeUntil: 0,
-      pointer: { x: -9999, y: -9999, down: false, id: null, dragIsland: null, dragBumper: null, offsetX: 0, offsetY: 0 },
-      islands: [],
-      bumpers: [],
-      particles: [],
-      ripples: [],
-      decals: [],
-      orbs: [],
-      nextOrbSpawn: 0,
-      activePowerups: {},
-      hoop: { x: 0, y: 0, r: 58, angle: 0, flash: 0 }
-    };
-
-    let boardEntries = [];
-    let myTotalScore = 0;
-
-    function getUnlockReq(id) {
-      return ACCESSORIES.find(a => a.id === id)?.unlock ?? 0;
-    }
-
-    function isUnlocked(id) {
-      return myTotalScore >= getUnlockReq(id);
-    }
-
-    function isPowerupActive(key, now = performance.now()) {
-      return (state.activePowerups[key] || 0) > now;
-    }
-
-    function notifyNewlyUnlocked(previousScore, newScore) {
-      const newlyAcc = ACCESSORIES
-        .filter(a => a.unlock > 0 && previousScore < a.unlock && newScore >= a.unlock)
-        .sort((a, b) => a.unlock - b.unlock)
-        .map(a => a.label);
-
-      const newlyPerks = PERMANENT_PERKS
-        .filter(p => p.unlock > 0 && previousScore < p.unlock && newScore >= p.unlock)
-        .sort((a, b) => a.unlock - b.unlock)
-        .map(p => p.label);
-
-      const allNew = [...newlyAcc, ...newlyPerks];
-      if (allNew.length > 0) {
-        showToast(`Unlocked: ${allNew.join(', ')}!`);
-        playBloop(16, 28, 'sine');
       }
     }
 
@@ -1306,33 +1407,229 @@
 
     function getNextUnlockText() {
       const upcoming = ACCESSORIES
-        .filter(a => myTotalScore < a.unlock)
+        .filter(a => !isUnlocked(a.id))
         .sort((a, b) => a.unlock - b.unlock);
       if (upcoming.length === 0) return 'All 30 accessories unlocked!';
       const next = upcoming[0];
-      return `Next unlock: ${next.label} at ${next.unlock.toLocaleString()} pts (${Math.max(0, next.unlock - myTotalScore).toLocaleString()} to go)`;
-    }
-
-    function sanitizeName(raw) {
-      return (raw || '').trim().replace(/\s+/g, ' ').slice(0, 20) || 'Anonymous';
+      const rem = Math.max(0, next.unlock - myTotalScore);
+      return `Next unlock: ${next.label} at ${next.unlock.toLocaleString()} total (${rem.toLocaleString()} to go)`;
     }
 
     function syncLookUI() {
       enforceUnlockedAccessories();
-      document.getElementById('presetSelect').value = userLook.preset;
+      presetSelect.value = userLook.preset;
       state.preset = PRESETS[userLook.preset] || PRESETS.jelly;
       unlockHint.textContent = getNextUnlockText();
 
       accGrid.querySelectorAll('button').forEach(btn => {
         const key = btn.dataset.acc;
+        const acc = ACCESSORIES.find(a => a.id === key);
+        if (!acc) return;
         const unlocked = isUnlocked(key);
-        btn.disabled = !unlocked;
-        btn.classList.toggle('locked', !unlocked);
-        btn.classList.toggle('active', unlocked && !!userLook.accessories[key]);
+        const buyCost = getAccessoryBuyCost(acc);
+        const reqEl = btn.querySelector('.acc-req');
+
+        if (unlocked) {
+          btn.disabled = false;
+          btn.classList.remove('locked', 'insufficient');
+          btn.classList.toggle('active', !!userLook.accessories[key]);
+          if (reqEl) reqEl.textContent = acc.unlock === 0 ? 'Starter' : 'Unlocked';
+        } else {
+          const canAfford = false;
+          btn.disabled = true;
+          btn.classList.add('locked');
+          btn.classList.toggle('insufficient', !canAfford);
+          btn.classList.remove('active');
+          if (reqEl) reqEl.textContent = `${acc.unlock.toLocaleString()} lifetime pts · ${Math.max(0, acc.unlock - myTotalScore).toLocaleString()} remaining`;
+        }
       });
 
       renderActivePerksStrip();
       renderPerkToggles();
+      syncWalletHud();
+    }
+
+    function notifyNewlyUnlocked(previousScore, newScore) {
+      const newlyAcc = ACCESSORIES
+        .filter(a => a.unlock > 0 && previousScore < a.unlock && newScore >= a.unlock)
+        .sort((a, b) => a.unlock - b.unlock)
+        .map(a => a.label);
+      const newlyPerks = PERMANENT_PERKS
+        .filter(p => p.unlock > 0 && previousScore < p.unlock && newScore >= p.unlock)
+        .sort((a, b) => a.unlock - b.unlock)
+        .map(p => p.label);
+      const allNew = [...newlyAcc, ...newlyPerks];
+      if (allNew.length > 0) {
+        showToast(`Unlocked: ${allNew.join(', ')}!`);
+        playBloop(16, 28, 'sine');
+      }
+    }
+
+    function renderBoard() {
+      boardList.innerHTML = '';
+      const sorted = [...boardEntries]
+        .sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0))
+        .slice(0, 25);
+
+      const me = sorted.find(e => e.playerId === playerId);
+      if (me) {
+        myTotalScore = Math.max(myTotalScore, Number(me.totalScore || 0));
+      }
+      syncLookUI();
+
+      if (sorted.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'color:var(--muted);font-size:0.8rem;padding:8px 4px;';
+        empty.textContent = 'No scores yet. Score through hoops and click Bank Run.';
+        boardList.appendChild(empty);
+        return;
+      }
+
+      sorted.forEach((entry, idx) => {
+        const row = document.createElement('div');
+        row.className = `board-row${entry.playerId === playerId ? ' me' : ''}`;
+
+        const rank = document.createElement('span');
+        rank.className = 'board-rank';
+        rank.textContent = `#${idx + 1}`;
+
+        const name = document.createElement('span');
+        name.className = 'board-name';
+        name.textContent = entry.username || 'Anonymous';
+
+        const score = document.createElement('span');
+        score.className = 'board-score';
+        score.textContent = Number(entry.totalScore || 0).toLocaleString();
+
+        row.append(rank, name, score);
+        boardList.appendChild(row);
+      });
+    }
+
+    function loadLocalBoard() {
+      try {
+        const map = JSON.parse(localStorage.getItem(LOCAL_BOARD_KEY) || '{}');
+        boardEntries = Object.entries(map).map(([id, v]) => ({ playerId: id, ...v }));
+      } catch (_) {
+        boardEntries = [];
+      }
+      renderBoard();
+    }
+
+    if (db) {
+      const topQuery = query(ref(db, 'leaderboard'), orderByChild('totalScore'), limitToLast(25));
+      onValue(topQuery, (snap) => {
+        const raw = snap.val() || {};
+        boardEntries = Object.entries(raw).map(([id, v]) => ({ playerId: id, ...v }));
+        boardStatus.textContent = 'Connected to Firebase Realtime Database';
+        renderBoard();
+      }, (err) => {
+        boardStatus.textContent = `Local fallback (${err.message})`;
+        loadLocalBoard();
+      });
+    } else {
+      loadLocalBoard();
+    }
+
+    async function bankRunScore(rawPoints) {
+      const username = sanitizeName(usernameInput.value);
+      localStorage.setItem(USER_KEY, username);
+      usernameInput.value = username;
+
+      if (rawPoints <= 0) {
+        if (db) {
+          await update(ref(db, `leaderboard/${playerId}`), { username, updatedAt: Date.now() }).catch(() => {});
+        }
+        boardStatus.textContent = `Username saved as "${username}". Score points to bank.`;
+        return;
+      }
+
+      const accPerks = getAccessoryPerks();
+      const bonusPts = Math.round(rawPoints * accPerks.bankBonusMult);
+      const lifetimePoints = rawPoints + bonusPts;
+      const pointsToAdd = Math.max(1, Math.floor(lifetimePoints * 0.10));
+      const previousTotal = myTotalScore;
+      const bonusText = bonusPts > 0 ? ` (Top Hat +${bonusPts.toLocaleString()})` : '';
+
+      // Credit spendable wallet immediately
+      wallet.bankedPoints += pointsToAdd;
+      saveWallet();
+
+      if (db) {
+        const playerRef = ref(db, `leaderboard/${playerId}`);
+        boardStatus.textContent = 'Banking score...';
+        try {
+          let nextTotal = previousTotal + lifetimePoints;
+          await runTransaction(playerRef, (current) => {
+            const prev = current || { username, totalScore: 0, bestRun: 0, runs: 0 };
+            nextTotal = (prev.totalScore || 0) + lifetimePoints;
+            return {
+              username,
+              totalScore: nextTotal,
+              bestRun: Math.max(prev.bestRun || 0, lifetimePoints),
+              runs: (prev.runs || 0) + 1,
+              updatedAt: Date.now()
+            };
+          });
+          myTotalScore = Math.max(myTotalScore, nextTotal);
+          state.runScore = 0;
+          state.combo = 1;
+          state.comboReachedFloor = false;
+          updateScoreHud();
+          syncWalletHud();
+          boardStatus.textContent = `Banked ${pointsToAdd.toLocaleString()} spendable pts (10% payout) for ${username}${bonusText}!`;
+          notifyNewlyUnlocked(previousTotal, nextTotal);
+          showToast(`+${pointsToAdd.toLocaleString()} spendable pts banked!${bonusText}`);
+        } catch (err) {
+          // Safe fallback to local leaderboard if Firebase rejects write
+          const map = JSON.parse(localStorage.getItem(LOCAL_BOARD_KEY) || '{}');
+          const prev = map[playerId] || { username, totalScore: 0, bestRun: 0, runs: 0 };
+          const nextTotal = (prev.totalScore || 0) + lifetimePoints;
+          map[playerId] = {
+            username,
+            totalScore: nextTotal,
+            bestRun: Math.max(prev.bestRun || 0, lifetimePoints),
+            runs: (prev.runs || 0) + 1,
+            updatedAt: Date.now()
+          };
+          localStorage.setItem(LOCAL_BOARD_KEY, JSON.stringify(map));
+          myTotalScore = Math.max(myTotalScore, nextTotal);
+          state.runScore = 0;
+          state.combo = 1;
+          state.comboReachedFloor = false;
+          updateScoreHud();
+          syncWalletHud();
+          loadLocalBoard();
+          boardStatus.textContent = `Banked locally ${pointsToAdd.toLocaleString()} spendable pts (10% payout)${bonusText}.`;
+          notifyNewlyUnlocked(previousTotal, nextTotal);
+        }
+      } else {
+        const map = JSON.parse(localStorage.getItem(LOCAL_BOARD_KEY) || '{}');
+        const prev = map[playerId] || { username, totalScore: 0, bestRun: 0, runs: 0 };
+        const nextTotal = (prev.totalScore || 0) + lifetimePoints;
+        map[playerId] = {
+          username,
+          totalScore: nextTotal,
+          bestRun: Math.max(prev.bestRun || 0, lifetimePoints),
+          runs: (prev.runs || 0) + 1,
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(LOCAL_BOARD_KEY, JSON.stringify(map));
+        myTotalScore = Math.max(myTotalScore, nextTotal);
+        state.runScore = 0;
+        state.combo = 1;
+        state.comboReachedFloor = false;
+        updateScoreHud();
+        syncWalletHud();
+        loadLocalBoard();
+        boardStatus.textContent = `Banked locally ${pointsToAdd.toLocaleString()} spendable pts (10% payout)${bonusText}.`;
+        notifyNewlyUnlocked(previousTotal, nextTotal);
+      }
+    }
+
+    // Powerups & HUD helpers
+    function isPowerupActive(key, now = performance.now()) {
+      return (state.activePowerups[key] || 0) > now;
     }
 
     function updatePowerupBar(now) {
@@ -1355,168 +1652,21 @@
       powerupBar.innerHTML = pills.join('');
     }
 
-    function renderBoard() {
-      const list = document.getElementById('boardList');
-      list.innerHTML = '';
-
-      const sorted = [...boardEntries]
-        .sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0))
-        .slice(0, 25);
-
-      const me = sorted.find(e => e.playerId === playerId);
-      myTotalScore = Number(me?.totalScore || 0);
-      myTotalBadge.textContent = `My Total: ${myTotalScore.toLocaleString()}`;
-      syncLookUI();
-
-      if (sorted.length === 0) {
-        const empty = document.createElement('div');
-        empty.style.cssText = 'color:var(--muted);font-size:0.8rem;padding:8px 4px;';
-        empty.textContent = 'No scores yet. Score through hoops and click Bank Run.';
-        list.appendChild(empty);
-        return;
-      }
-
-      sorted.forEach((entry, idx) => {
-        const row = document.createElement('div');
-        row.className = `board-row${entry.playerId === playerId ? ' me' : ''}`;
-
-        const rank = document.createElement('span');
-        rank.className = 'board-rank';
-        rank.textContent = `#${idx + 1}`;
-
-        const name = document.createElement('span');
-        name.className = 'board-name';
-        name.textContent = entry.username || 'Anonymous';
-
-        const score = document.createElement('span');
-        score.className = 'board-score';
-        score.textContent = Number(entry.totalScore || 0).toLocaleString();
-
-        row.append(rank, name, score);
-        list.appendChild(row);
-      });
+    function updateScoreHud() {
+      const multParts = [];
+      if (isPowerupActive('double')) multParts.push('2x');
+      if (state.surgeUntil > performance.now()) multParts.push('1.5x Surge');
+      const mult = multParts.length ? ` (${multParts.join(' · ')})` : '';
+      scoreHud.textContent = `Run: ${state.runScore} · Combo: x${state.combo}${mult}`;
     }
 
-    function loadLocalBoard() {
-      try {
-        const map = JSON.parse(localStorage.getItem(LOCAL_BOARD_KEY) || '{}');
-        boardEntries = Object.entries(map).map(([id, v]) => ({ playerId: id, ...v }));
-      } catch (_) {
-        boardEntries = [];
-      }
-      renderBoard();
-    }
-
-    if (db) {
-      const topQuery = query(ref(db, 'leaderboard'), orderByChild('totalScore'), limitToLast(25));
-      onValue(topQuery, (snap) => {
-        const raw = snap.val() || {};
-        boardEntries = Object.entries(raw).map(([id, v]) => ({ playerId: id, ...v }));
-        boardStatus.textContent = 'Connected to Firebase Realtime Database';
-        renderBoard();
-      }, (err) => {
-        boardStatus.textContent = `Leaderboard error: ${err.message}`;
-      });
-    } else {
-      loadLocalBoard();
-    }
-
-    async function bankRunScore(rawPoints) {
-      const username = sanitizeName(usernameInput.value);
-      localStorage.setItem(USER_KEY, username);
-      usernameInput.value = username;
-
-      if (rawPoints <= 0) {
-        if (db) {
-          await update(ref(db, `leaderboard/${playerId}`), { username, updatedAt: Date.now() }).catch(() => {});
-        }
-        boardStatus.textContent = `Username saved as "${username}". Score points to bank.`;
-        return;
-      }
-
-      const accPerks = getAccessoryPerks();
-      const bankBonusMult = accPerks.bankBonusMult;
-      const bonusPts = Math.round(rawPoints * bankBonusMult);
-      const pointsToAdd = rawPoints + bonusPts;
-      const previousTotal = myTotalScore;
-      const bonusText = bonusPts > 0 ? ` (includes Top Hat +${bonusPts.toLocaleString()} High Society bonus)` : '';
-
-      if (db) {
-        const playerRef = ref(db, `leaderboard/${playerId}`);
-        boardStatus.textContent = 'Banking score...';
-        try {
-          let nextTotal = previousTotal + pointsToAdd;
-          await runTransaction(playerRef, (current) => {
-            const prev = current || { username, totalScore: 0, bestRun: 0, runs: 0 };
-            nextTotal = (prev.totalScore || 0) + pointsToAdd;
-            return {
-              username,
-              totalScore: nextTotal,
-              bestRun: Math.max(prev.bestRun || 0, pointsToAdd),
-              runs: (prev.runs || 0) + 1,
-              updatedAt: Date.now()
-            };
-          });
-          state.runScore = 0;
-          state.combo = 1;
-          state.comboReachedFloor = false;
-          updateScoreHud();
-          boardStatus.textContent = `Banked +${pointsToAdd.toLocaleString()} for ${username}${bonusText}!`;
-          notifyNewlyUnlocked(previousTotal, nextTotal);
-        } catch (err) {
-          boardStatus.textContent = `Save failed: ${err.message}`;
-        }
-      } else {
-        const map = JSON.parse(localStorage.getItem(LOCAL_BOARD_KEY) || '{}');
-        const prev = map[playerId] || { username, totalScore: 0, bestRun: 0, runs: 0 };
-        const nextTotal = (prev.totalScore || 0) + pointsToAdd;
-        map[playerId] = {
-          username,
-          totalScore: nextTotal,
-          bestRun: Math.max(prev.bestRun || 0, pointsToAdd),
-          runs: (prev.runs || 0) + 1,
-          updatedAt: Date.now()
-        };
-        localStorage.setItem(LOCAL_BOARD_KEY, JSON.stringify(map));
-        state.runScore = 0;
-        state.combo = 1;
-        state.comboReachedFloor = false;
-        updateScoreHud();
-        loadLocalBoard();
-        boardStatus.textContent = `Banked locally +${pointsToAdd.toLocaleString()}${bonusText}.`;
-        notifyNewlyUnlocked(previousTotal, nextTotal);
-      }
-    }
-
-    let audioCtx = null;
-    function playBloop(speed = 5, radius = 56, type = 'sine') {
-      if (!state.soundEnabled) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const baseFreq = Math.max(140, Math.min(720, 560 - radius * 2.2 + speed * 14));
-        osc.type = type;
-        osc.frequency.setValueAtTime(baseFreq * 0.72, now);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.08);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.9, now + 0.17);
-        const vol = Math.min(0.16, 0.04 + speed * 0.008);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.2);
-      } catch (_) {}
-    }
-
+    // World & Physics
     function resize() {
       state.width = window.innerWidth;
       state.height = window.innerHeight;
-      state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const compactDevice = window.matchMedia('(max-width: 1024px), (pointer: coarse)').matches;
+      const pixelRatioCap = compactDevice ? 1.5 : 2;
+      state.dpr = Math.min(window.devicePixelRatio || 1, pixelRatioCap);
       canvas.width = Math.round(state.width * state.dpr);
       canvas.height = Math.round(state.height * state.dpr);
       ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
@@ -1589,14 +1739,6 @@
     function addRipple(x, y, maxR = 150) { state.ripples.push({ x, y, r: 10, maxR, alpha: 0.75 }); }
     function addDecal(x, y) { state.decals.push({ x, y, r: 16, alpha: 0.45 }); if (state.decals.length > 24) state.decals.shift(); }
 
-    function updateScoreHud() {
-      const multParts = [];
-      if (isPowerupActive('double')) multParts.push('2x');
-      if (state.surgeUntil > performance.now()) multParts.push('1.5x Surge');
-      const mult = multParts.length ? ` (${multParts.join(' · ')})` : '';
-      document.getElementById('scoreHud').textContent = `Run: ${state.runScore} · Combo: x${state.combo}${mult}`;
-    }
-
     function initWorld() {
       state.islands = [createIsland(state.width * 0.36, state.height * 0.54, 64)];
       state.bumpers = [
@@ -1616,6 +1758,7 @@
       placeHoop(true);
       updateScoreHud();
       updatePowerupBar(performance.now());
+      syncWalletHud();
     }
 
     function dentIsland(isl, angle, amount) {
@@ -1625,11 +1768,11 @@
       }
     }
 
-    function drawAccessories(isl, acc, overlaysOnly = false) {
+    function drawAccessories(isl, accMap, overlaysOnly = false) {
       ctx.save();
       ctx.translate(isl.x, isl.y);
       for (const item of ACCESSORIES) {
-        if (!!item.overlay === overlaysOnly && acc[item.id] && isUnlocked(item.id)) {
+        if (!!item.overlay === overlaysOnly && accMap[item.id] && isUnlocked(item.id)) {
           item.draw(ctx, isl.radius);
         }
       }
@@ -1657,7 +1800,6 @@
         orb.pulse += 0.06;
         if (now - orb.born > orb.life) { state.orbs.splice(i, 1); continue; }
 
-        // Wizard Hat: Arcane Orb homing toward nearest JellyBro
         const homePull = acc.orbHomePull + (magnetActive ? acc.orbDriftBonus : 0);
         if (homePull > 0 && state.islands.length > 0) {
           const target = state.islands[0];
@@ -1675,17 +1817,16 @@
       state.hoop.flash = Math.max(0, state.hoop.flash - 0.04);
       for (const b of state.bumpers) b.pulse = Math.max(0, b.pulse - 0.08);
 
-      // Leaf Sprout: passive +2 score every 2s while moving
+      // Leaf Sprout passive score
       if (acc.photosynthRate > 0 && now - state.lastPhotosynthTime >= 2000) {
-        const anyMoving = state.islands.some(isl => Math.hypot(isl.vx, isl.vy) > 1.2);
-        if (anyMoving) {
+        if (state.islands.some(isl => Math.hypot(isl.vx, isl.vy) > 1.2)) {
           state.runScore += acc.photosynthRate;
           state.lastPhotosynthTime = now;
           updateScoreHud();
         }
       }
 
-      // Cigar: Smoke Screen score-boosting puffs while moving
+      // Cigar smoke score
       if (acc.smokeScore && now - state.lastSmokeScoreTime >= 1600) {
         const mover = state.islands.find(isl => Math.hypot(isl.vx, isl.vy) > 3.2);
         if (mover) {
@@ -1733,8 +1874,6 @@
         if (gravity) {
           const gravScale = Math.max(0.1, 1 - acc.gravityReduction);
           isl.vy += 0.36 * gravScale;
-
-          // Bunny Ears: Hop Spring when Gravity is ON
           if (acc.hopImpulse > 0 && now - state.lastHopTime >= 2400 && isl.y > height - isl.radius * 2.2) {
             isl.vy = -acc.hopImpulse;
             state.lastHopTime = now;
@@ -1773,7 +1912,6 @@
           dentIsland(isl, Math.PI / 2, Math.min(26, Math.abs(isl.vy) * 2.2));
         }
 
-        // Viking Helm: Shield Wall shockwaves & dent recovery
         if (hitWall && acc.shieldWall) {
           addRipple(isl.x, isl.y, 125);
           for (const node of isl.nodes) node.vr *= 0.55;
@@ -1794,7 +1932,6 @@
           }
         }
 
-        // Powerup orb pickups (with Nerd Glasses pickup radius & Pirate Tricorne bonus)
         for (let i = state.orbs.length - 1; i >= 0; i--) {
           const orb = state.orbs[i];
           const pickupRange = (isl.radius + orb.r) * (1 + acc.orbPickupMult);
@@ -1828,8 +1965,7 @@
           if (state.combo >= 2) state.comboReachedFloor = true;
           state.lastScoreTime = now;
 
-          let hoopScore = 100 * state.combo;
-          hoopScore += acc.flatHoopBonus;
+          let hoopScore = 100 * state.combo + acc.flatHoopBonus;
           let totalMult = 1 + acc.hoopMult;
           if (speed > 9 && acc.fastHoopMult > 0) totalMult += acc.fastHoopMult;
           if (doubleActive) totalMult *= 2;
@@ -1845,7 +1981,6 @@
           addRipple(state.hoop.x, state.hoop.y, acc.bassDropShockwave ? 290 : 210);
           spawnParticles(state.hoop.x, state.hoop.y, 22, 1.4);
 
-          // Headphones: Bass Drop pushes bumpers outward on hoop score
           if (acc.bassDropShockwave) {
             for (const b of state.bumpers) {
               const dx = b.x - state.hoop.x;
@@ -1876,14 +2011,14 @@
         for (let i = isl.trail.length - 1; i >= 0; i--) { isl.trail[i].alpha -= 0.018; if (isl.trail[i].alpha <= 0) isl.trail.splice(i, 1); }
       }
 
-      // Cat Ears: Nine Lives Combo slows combo decay by 30%
+      // Combo decay with Cat Ears & Halo floor
       if (state.combo > 1) {
-        const perksBonus = getPermanentBonuses(myTotalScore);
         const overtimeBonus = Math.min(4000, Math.max(0, state.combo - 1) * acc.overtimePerComboMs);
-        const baseWindow = (perksBonus.comboWindowMs * (1 + acc.comboWindowMult)) + overtimeBonus;
-        const effectiveWindow = baseWindow / (1 - acc.comboDecaySlow);
+        const baseWindow = (perks.comboWindowMs * (1 + acc.comboWindowMult)) + overtimeBonus;
+        const effectiveWindow = baseWindow / Math.max(0.2, 1 - acc.comboDecaySlow);
         if (now - state.lastScoreTime > effectiveWindow) {
-          state.combo = Math.max(acc.comboReachedFloor ? acc.comboFloor : 1, state.combo - 1);
+          const floor = state.comboReachedFloor ? acc.comboFloor : 1;
+          state.combo = Math.max(floor, state.combo - 1);
           state.lastScoreTime = now;
           updateScoreHud();
         }
@@ -1891,7 +2026,7 @@
 
       for (let i = state.ripples.length - 1; i >= 0; i--) { const r = state.ripples[i]; r.r += (r.maxR - r.r) * 0.08 + 2.2; r.alpha *= 0.94; if (r.alpha < 0.02) state.ripples.splice(i, 1); }
       for (let i = state.decals.length - 1; i >= 0; i--) { state.decals[i].alpha -= 0.004; if (state.decals[i].alpha <= 0) state.decals.splice(i, 1); }
-      for (let i = state.particles.length - 1; i >= 0; i--) { const p = state.particles[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.95; p.vy *= 0.95; p.life -= p.decay; if (p.life <= 0) state.particles.splice(i, 1); }
+      for (let i = state.particles.length - 1; i >= 0; i--) { const pt = state.particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.vx *= 0.95; pt.vy *= 0.95; pt.life -= pt.decay; if (pt.life <= 0) state.particles.splice(i, 1); }
       updatePowerupBar(now);
     }
 
@@ -1942,7 +2077,6 @@
       for (const isl of state.islands) {
         for (const tr of isl.trail) { ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(${p.glow}, ${tr.alpha * 0.35})`; ctx.fill(); }
 
-        // Crown: Royal Decree golden aura ring
         if (acc.royalAura) {
           ctx.save();
           ctx.beginPath();
@@ -1990,87 +2124,13 @@
     function hitBumper(x, y) { return [...state.bumpers].reverse().find(b => Math.hypot(x - b.x, y - b.y) <= b.r * 1.25) || null; }
     function hitIsland(x, y) { return [...state.islands].reverse().find(isl => Math.hypot(x - isl.x, y - isl.y) <= isl.radius * 1.15) || null; }
 
-    canvas.addEventListener('pointerdown', (e) => {
-      const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
-      state.pointer.x = x; state.pointer.y = y; state.pointer.down = true; canvas.setPointerCapture(e.pointerId);
-      const bumperHit = hitBumper(x, y);
-      if (e.button === 2) {
-        if (bumperHit) state.bumpers = state.bumpers.filter(b => b !== bumperHit);
-        else state.bumpers.push({ x, y, r: 28, pulse: 1 });
-        return;
-      }
-      if (state.dropBumperNext || e.shiftKey) {
-        state.bumpers.push({ x, y, r: 28, pulse: 1 });
-        state.dropBumperNext = false;
-        document.getElementById('bumperModeBtn').classList.remove('active');
-        return;
-      }
-      if (bumperHit && state.cursorMode === 'grab') { state.pointer.dragBumper = bumperHit; state.pointer.offsetX = bumperHit.x - x; state.pointer.offsetY = bumperHit.y - y; return; }
-      const isl = hitIsland(x, y);
-      if (isl && state.cursorMode === 'grab') { state.pointer.dragIsland = isl; state.pointer.offsetX = isl.x - x; state.pointer.offsetY = isl.y - y; dentIsland(isl, Math.atan2(y - isl.y, x - isl.x), 18); playBloop(6, isl.radius, 'sine'); }
-    });
-
-    canvas.addEventListener('pointermove', (e) => {
-      const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
-      state.pointer.x = x; state.pointer.y = y;
-      if (state.pointer.dragBumper) {
-        const b = state.pointer.dragBumper;
-        b.x = Math.min(state.width - b.r - 12, Math.max(b.r + 12, x + state.pointer.offsetX));
-        b.y = Math.min(state.height - b.r - 12, Math.max(b.r + 12, y + state.pointer.offsetY));
-      }
-    });
-
-    function releasePointer() { state.pointer.down = false; state.pointer.dragIsland = null; state.pointer.dragBumper = null; }
-    canvas.addEventListener('pointerup', releasePointer);
-    canvas.addEventListener('pointercancel', releasePointer);
-    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-
-    document.getElementById('customToggleBtn').addEventListener('click', (e) => {
-      const open = document.getElementById('customDrawer').classList.toggle('open');
-      e.currentTarget.classList.toggle('active', open);
-    });
-
-    document.getElementById('randomLookBtn').addEventListener('click', () => {
-      const presetKeys = Object.keys(PRESETS);
-      userLook.preset = presetKeys[Math.floor(Math.random() * presetKeys.length)];
-      for (const acc of ACCESSORIES) {
-        userLook.accessories[acc.id] = isUnlocked(acc.id) && Math.random() > 0.65;
-      }
-      saveLook();
-      syncLookUI();
-      playBloop(12, 38, 'triangle');
-    });
-
-    document.getElementById('unequipAllBtn').addEventListener('click', () => {
-      for (const acc of ACCESSORIES) {
-        userLook.accessories[acc.id] = false;
-      }
-      saveLook();
-      syncLookUI();
-      playBloop(7, 50, 'sine');
-    });
-
-    document.getElementById('presetSelect').addEventListener('change', (e) => {
-      userLook.preset = e.target.value;
-      saveLook();
-      syncLookUI();
-    });
-
-    document.getElementById('saveScoreBtn').addEventListener('click', () => bankRunScore(state.runScore));
-    document.getElementById('boardToggleBtn').addEventListener('click', (e) => { const open = document.getElementById('boardDrawer').classList.toggle('open'); e.currentTarget.classList.toggle('active', open); });
-    document.getElementById('addIslandBtn').addEventListener('click', () => { if (state.islands.length < 6) state.islands.push(createIsland(120 + Math.random() * Math.max(100, state.width - 240), 140 + Math.random() * Math.max(100, state.height - 280), 44 + Math.random() * 22)); });
-    document.getElementById('bumperModeBtn').addEventListener('click', (e) => { state.dropBumperNext = !state.dropBumperNext; e.currentTarget.classList.toggle('active', state.dropBumperNext); });
-    document.getElementById('gravityBtn').addEventListener('click', (e) => { state.gravity = !state.gravity; e.currentTarget.textContent = `Gravity: ${state.gravity ? 'ON' : 'OFF'}`; e.currentTarget.classList.toggle('active', state.gravity); });
-    const forceModes = ['grab', 'attract', 'repel'], forceLabels = { grab: 'Cursor: Grab', attract: 'Cursor: Pull', repel: 'Cursor: Push' };
-    document.getElementById('cursorForceBtn').addEventListener('click', (e) => { const next = forceModes[(forceModes.indexOf(state.cursorMode) + 1) % forceModes.length]; state.cursorMode = next; e.currentTarget.textContent = forceLabels[next]; e.currentTarget.classList.toggle('active', next !== 'grab'); });
-    document.getElementById('stiffSlider').addEventListener('input', (e) => { state.stiffness = parseFloat(e.target.value); });
-    document.getElementById('dampSlider').addEventListener('input', (e) => { state.damping = parseFloat(e.target.value); });
-    document.getElementById('soundBtn').addEventListener('click', (e) => { state.soundEnabled = !state.soundEnabled; e.currentTarget.textContent = `Audio: ${state.soundEnabled ? 'ON' : 'OFF'}`; e.currentTarget.classList.toggle('active', state.soundEnabled); });
     function scramble() {
       const acc = getAccessoryPerks();
       for (const isl of state.islands) {
-        const a = Math.random() * Math.PI * 2, sp = 10 + Math.random() * 10;
-        isl.vx = Math.cos(a) * sp; isl.vy = Math.sin(a) * sp;
+        const a = Math.random() * Math.PI * 2;
+        const sp = 10 + Math.random() * 10;
+        isl.vx = Math.cos(a) * sp;
+        isl.vy = Math.sin(a) * sp;
         dentIsland(isl, a, 25);
       }
       if (acc.scrambleSurgeMs > 0) {
@@ -2081,16 +2141,225 @@
       playBloop(15, 50, 'triangle');
       updateScoreHud();
     }
-    document.getElementById('scrambleBtn').addEventListener('click', scramble);
-    document.getElementById('clearBtn').addEventListener('click', initWorld);
-    window.addEventListener('keydown', (e) => { if (document.activeElement === usernameInput) return; if (e.key === 'r' || e.key === 'R') scramble(); });
-    window.addEventListener('resize', resize);
 
+    // Event listeners
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      state.pointer.x = x;
+      state.pointer.y = y;
+      state.pointer.down = true;
+      canvas.setPointerCapture(e.pointerId);
+
+      const bumperHit = hitBumper(x, y);
+      if (e.button === 2) {
+        if (bumperHit) {
+          state.bumpers = state.bumpers.filter(b => b !== bumperHit);
+        } else if (spendBankedPoints(ECONOMY_COSTS.bumper, 'Bumper')) {
+          state.bumpers.push({ x, y, r: 28, pulse: 1 });
+          showToast(`Dropped Bumper (-${ECONOMY_COSTS.bumper} pts)!`);
+        }
+        return;
+      }
+
+      if (state.dropBumperNext || e.shiftKey) {
+        if (spendBankedPoints(ECONOMY_COSTS.bumper, 'Bumper')) {
+          state.bumpers.push({ x, y, r: 28, pulse: 1 });
+          showToast(`Dropped Bumper (-${ECONOMY_COSTS.bumper} pts)!`);
+        }
+        state.dropBumperNext = false;
+        bumperModeBtn.classList.remove('active');
+        return;
+      }
+
+      if (bumperHit && state.cursorMode === 'grab') {
+        state.pointer.dragBumper = bumperHit;
+        state.pointer.offsetX = bumperHit.x - x;
+        state.pointer.offsetY = bumperHit.y - y;
+        return;
+      }
+
+      const isl = hitIsland(x, y);
+      if (isl && state.cursorMode === 'grab') {
+        state.pointer.dragIsland = isl;
+        state.pointer.offsetX = isl.x - x;
+        state.pointer.offsetY = isl.y - y;
+        dentIsland(isl, Math.atan2(y - isl.y, x - isl.x), 18);
+        playBloop(6, isl.radius, 'sine');
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      state.pointer.x = x;
+      state.pointer.y = y;
+      if (state.pointer.dragBumper) {
+        const b = state.pointer.dragBumper;
+        b.x = Math.min(state.width - b.r - 12, Math.max(b.r + 12, x + state.pointer.offsetX));
+        b.y = Math.min(state.height - b.r - 12, Math.max(b.r + 12, y + state.pointer.offsetY));
+      }
+    });
+
+    function releasePointer() {
+      state.pointer.down = false;
+      state.pointer.dragIsland = null;
+      state.pointer.dragBumper = null;
+    }
+    canvas.addEventListener('pointerup', releasePointer);
+    canvas.addEventListener('pointercancel', releasePointer);
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    customToggleBtn.addEventListener('click', () => {
+      const open = customDrawer.classList.toggle('open');
+      customToggleBtn.classList.toggle('active', open);
+      if (open && window.matchMedia('(max-width: 1024px)').matches) {
+        boardDrawer.classList.remove('open');
+        boardToggleBtn.classList.remove('active');
+      }
+    });
+
+    boardToggleBtn.addEventListener('click', () => {
+      const open = boardDrawer.classList.toggle('open');
+      boardToggleBtn.classList.toggle('active', open);
+      if (open && window.matchMedia('(max-width: 1024px)').matches) {
+        customDrawer.classList.remove('open');
+        customToggleBtn.classList.remove('active');
+      }
+    });
+
+    randomLookBtn.addEventListener('click', () => {
+      const presetKeys = Object.keys(PRESETS);
+      userLook.preset = presetKeys[Math.floor(Math.random() * presetKeys.length)];
+      for (const acc of ACCESSORIES) {
+        userLook.accessories[acc.id] = isUnlocked(acc.id) && Math.random() > 0.65;
+      }
+      saveLook();
+      syncLookUI();
+      playBloop(12, 38, 'triangle');
+    });
+
+    unequipAllBtn.addEventListener('click', () => {
+      for (const acc of ACCESSORIES) userLook.accessories[acc.id] = false;
+      saveLook();
+      syncLookUI();
+      playBloop(7, 50, 'sine');
+    });
+
+    presetSelect.addEventListener('change', (e) => {
+      userLook.preset = e.target.value;
+      saveLook();
+      syncLookUI();
+    });
+
+    saveScoreBtn.addEventListener('click', () => bankRunScore(state.runScore));
+
+    addIslandBtn.addEventListener('click', () => {
+      if (state.islands.length >= 6) return;
+      const cost = getJellyBroCost();
+      if (!spendBankedPoints(cost, 'another JellyBro')) return;
+      state.islands.push(createIsland(
+        120 + Math.random() * Math.max(100, state.width - 240),
+        140 + Math.random() * Math.max(100, state.height - 280),
+        44 + Math.random() * 22
+      ));
+      showToast(`Bought another JellyBro (-${cost} pts)!`);
+      syncWalletHud();
+    });
+
+    bumperModeBtn.addEventListener('click', () => {
+      if (state.dropBumperNext) {
+        state.dropBumperNext = false;
+        bumperModeBtn.classList.remove('active');
+        return;
+      }
+      if (wallet.bankedPoints < ECONOMY_COSTS.bumper) {
+        spendBankedPoints(ECONOMY_COSTS.bumper, 'Bumper');
+        return;
+      }
+      state.dropBumperNext = true;
+      bumperModeBtn.classList.add('active');
+      showToast(`Click arena to place Bumper (${ECONOMY_COSTS.bumper} pts on drop)`);
+    });
+
+    spawnOrbBtn.addEventListener('click', () => {
+      if (!spendBankedPoints(ECONOMY_COSTS.orbSurge, 'Orb Surge')) return;
+      spawnPowerupOrb();
+      showToast(`Spawned Powerup Orb (-${ECONOMY_COSTS.orbSurge} pts)!`);
+    });
+
+    shockwaveBtn.addEventListener('click', () => {
+      if (!spendBankedPoints(ECONOMY_COSTS.shockwave, 'Shockwave')) return;
+      for (const isl of state.islands) {
+        const dx = state.hoop.x - isl.x;
+        const dy = state.hoop.y - isl.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        isl.vx += (dx / dist) * 14;
+        isl.vy += (dy / dist) * 14;
+        dentIsland(isl, Math.atan2(dy, dx), 26);
+      }
+      addRipple(state.hoop.x, state.hoop.y, 240);
+      playBloop(18, 36, 'triangle');
+      showToast(`Hoop Shockwave blasted (-${ECONOMY_COSTS.shockwave} pts)!`);
+    });
+
+    gravityBtn.addEventListener('click', () => {
+      state.gravity = !state.gravity;
+      gravityBtn.textContent = `Gravity: ${state.gravity ? 'ON' : 'OFF'}`;
+      gravityBtn.classList.toggle('active', state.gravity);
+    });
+
+    const forceModes = ['grab', 'attract', 'repel'];
+    const forceLabels = { grab: 'Cursor: Grab', attract: 'Cursor: Pull', repel: 'Cursor: Push' };
+    cursorForceBtn.addEventListener('click', () => {
+      const next = forceModes[(forceModes.indexOf(state.cursorMode) + 1) % forceModes.length];
+      state.cursorMode = next;
+      cursorForceBtn.textContent = forceLabels[next];
+      cursorForceBtn.classList.toggle('active', next !== 'grab');
+    });
+
+    stiffSlider.addEventListener('input', (e) => { state.stiffness = parseFloat(e.target.value); });
+    dampSlider.addEventListener('input', (e) => { state.damping = parseFloat(e.target.value); });
+
+    soundBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundBtn.textContent = `Audio: ${state.soundEnabled ? 'ON' : 'OFF'}`;
+      soundBtn.classList.toggle('active', state.soundEnabled);
+    });
+
+    scrambleBtn.addEventListener('click', scramble);
+    clearBtn.addEventListener('click', initWorld);
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement === usernameInput) return;
+      if (e.key === 'r' || e.key === 'R') scramble();
+    });
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(resize, 120), { passive: true });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', resize, { passive: true });
+
+    // Mobile/tablet: start with the arena clear; drawers open on demand.
+    if (window.matchMedia('(max-width: 1024px)').matches) {
+      customDrawer.classList.remove('open');
+      boardDrawer.classList.remove('open');
+      customToggleBtn.classList.remove('active');
+      boardToggleBtn.classList.remove('active');
+    }
+
+    // Boot cleanly
     buildAccessoryButtons();
     syncLookUI();
     resize();
     initWorld();
-    (function loop() { stepPhysics(); draw(); requestAnimationFrame(loop); })();
+
+    function loop() {
+      stepPhysics();
+      draw();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
