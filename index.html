@@ -256,7 +256,6 @@
     .board-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
     .board-score { color: #7dd3fc; font-weight: 700; }
 
-    /* Unlock Toast Notification */
     .toast {
       position: fixed;
       bottom: 64px;
@@ -358,7 +357,7 @@
       <input id="usernameInput" type="text" maxlength="20" placeholder="Custom username..." aria-label="Custom username" />
       <button id="saveScoreBtn">Bank Run</button>
     </div>
-    <div class="board-status" id="boardStatus">Local mode (paste Firebase config to enable live board)</div>
+    <div class="board-status" id="boardStatus">Connecting to Firebase Realtime Database...</div>
     <div class="board-list" id="boardList"></div>
   </aside>
 
@@ -375,11 +374,14 @@
     } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
 
     const FIREBASE_CONFIG = {
-      apiKey: 'YOUR_API_KEY',
-      authDomain: 'YOUR_PROJECT.firebaseapp.com',
-      databaseURL: 'https://YOUR_PROJECT-default-rtdb.firebaseio.com',
-      projectId: 'YOUR_PROJECT',
-      appId: 'YOUR_APP_ID'
+      apiKey: 'AIzaSyAD6Lnljps95w-mMC3NT8PdUbBdQkq-9o8',
+      authDomain: 'jellybro-d33f2.firebaseapp.com',
+      databaseURL: 'https://jellybro-d33f2-default-rtdb.firebaseio.com',
+      projectId: 'jellybro-d33f2',
+      storageBucket: 'jellybro-d33f2.firebasestorage.app',
+      messagingSenderId: '365435845946',
+      appId: '1:365435845946:web:e2b6d04a2bab742edd6403',
+      measurementId: 'G-6KX942SMKP'
     };
 
     const ACCESSORY_UNLOCKS = {
@@ -443,6 +445,8 @@
       const app = initializeApp(FIREBASE_CONFIG);
       db = getDatabase(app);
       boardStatus.textContent = 'Connected to Firebase Realtime Database';
+    } else {
+      boardStatus.textContent = 'Local mode (missing Firebase config)';
     }
 
     const canvas = document.getElementById('stage');
@@ -626,6 +630,7 @@
       onValue(topQuery, (snap) => {
         const raw = snap.val() || {};
         boardEntries = Object.entries(raw).map(([id, v]) => ({ playerId: id, ...v }));
+        boardStatus.textContent = 'Connected to Firebase Realtime Database';
         renderBoard();
       }, (err) => {
         boardStatus.textContent = `Leaderboard error: ${err.message}`;
@@ -689,7 +694,7 @@
         state.combo = 1;
         updateScoreHud();
         loadLocalBoard();
-        boardStatus.textContent = `Banked locally (+${pointsToAdd}). Add Firebase config for global board.`;
+        boardStatus.textContent = `Banked locally (+${pointsToAdd}).`;
         notifyNewlyUnlocked(previousTotal, nextTotal);
       }
     }
