@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0d14" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="referrer" content="no-referrer" />
   <title>JellyBro — Global Top 25</title>
   <style>
     :root {
@@ -1332,37 +1333,44 @@
     const RADIO_STATIONS = [
       {
         name: 'Metal Detector (Metal)',
-        urls: ['https://ice4.somafm.com/metal-128-mp3', 'https://ice2.somafm.com/metal-128-mp3', 'https://ice6.somafm.com/metal-128-mp3'],
+        tag: 'metal',
+        urls: ['https://ice1.somafm.com/metal-128-mp3', 'https://ice2.somafm.com/metal-128-mp3'],
         synthNotes: [110, 146.83, 164.81, 220]
       },
       {
         name: 'Fluid (Hip-Hop / Rap)',
-        urls: ['https://ice4.somafm.com/fluid-128-mp3', 'https://ice2.somafm.com/fluid-128-mp3', 'https://ice6.somafm.com/fluid-128-mp3'],
+        tag: 'hiphop',
+        urls: ['https://ice1.somafm.com/fluid-128-mp3', 'https://ice2.somafm.com/fluid-128-mp3'],
         synthNotes: [130.81, 155.56, 196.0, 233.08]
       },
       {
         name: 'Groove Salad (Chill)',
-        urls: ['https://ice4.somafm.com/groovesalad-128-mp3', 'https://ice2.somafm.com/groovesalad-128-mp3', 'https://ice6.somafm.com/groovesalad-128-mp3'],
+        tag: 'chillout',
+        urls: ['https://ice1.somafm.com/groovesalad-128-mp3', 'https://ice2.somafm.com/groovesalad-128-mp3'],
         synthNotes: [174.61, 220.0, 261.63, 329.63]
       },
       {
         name: 'Drone Zone (Ambient)',
-        urls: ['https://ice4.somafm.com/dronezone-128-mp3', 'https://ice2.somafm.com/dronezone-128-mp3', 'https://ice6.somafm.com/dronezone-128-mp3'],
+        tag: 'ambient',
+        urls: ['https://ice1.somafm.com/dronezone-128-mp3', 'https://ice2.somafm.com/dronezone-128-mp3'],
         synthNotes: [98.0, 146.83, 196.0, 293.66]
       },
       {
         name: 'Vaporwaves (Synth)',
-        urls: ['https://ice4.somafm.com/vaporwaves-128-mp3', 'https://ice2.somafm.com/vaporwaves-128-mp3', 'https://ice6.somafm.com/vaporwaves-128-mp3'],
+        tag: 'synthwave',
+        urls: ['https://ice1.somafm.com/vaporwaves-128-mp3', 'https://ice2.somafm.com/vaporwaves-128-mp3'],
         synthNotes: [196.0, 246.94, 293.66, 392.0]
       },
       {
         name: 'Space Station (Sci-Fi)',
-        urls: ['https://ice4.somafm.com/spacestation-128-mp3', 'https://ice2.somafm.com/spacestation-128-mp3', 'https://ice6.somafm.com/spacestation-128-mp3'],
+        tag: 'space',
+        urls: ['https://ice1.somafm.com/spacestation-128-mp3', 'https://ice2.somafm.com/spacestation-128-mp3'],
         synthNotes: [146.83, 220.0, 277.18, 329.63]
       },
       {
         name: 'Def Con (Electronic)',
-        urls: ['https://ice4.somafm.com/defcon-128-mp3', 'https://ice2.somafm.com/defcon-128-mp3', 'https://ice6.somafm.com/defcon-128-mp3'],
+        tag: 'electronic',
+        urls: ['https://ice1.somafm.com/defcon-128-mp3', 'https://ice2.somafm.com/defcon-128-mp3'],
         synthNotes: [123.47, 185.0, 246.94, 311.13]
       }
     ];
@@ -1477,6 +1485,20 @@
       applyRadioGain();
     }
 
+    async function fetchRadioBrowserBackup(tag) {
+      try {
+        const res = await fetch(
+          `https://de1.api.radio-browser.info/json/stations/bytag/${encodeURIComponent(tag)}?limit=8&order=clickcount&reverse=true&hidebroken=true`
+        );
+        const list = await res.json();
+        return list
+          .map(s => s.url_resolved || s.url)
+          .filter(u => typeof u === 'string' && u.startsWith('https://'));
+      } catch (_) {
+        return [];
+      }
+    }
+
     async function playRadioStation(resetRelay = true) {
       const station = RADIO_STATIONS[radioState.index];
       if (resetRelay) radioUrlIdx = 0;
@@ -1494,13 +1516,18 @@
         radioSwitchingRelay = false;
       } catch (_) {
         radioSwitchingRelay = false;
+        if (radioUrlIdx + 1 >= station.urls.length && !station.fetchedBackup) {
+          station.fetchedBackup = true;
+          const backups = await fetchRadioBrowserBackup(station.tag);
+          station.urls = [...new Set([...station.urls, ...backups])];
+        }
         if (radioUrlIdx + 1 < station.urls.length) {
           radioUrlIdx += 1;
           return playRadioStation(false);
         }
         radioState.playing = true;
         startRadioSynth(station);
-        showToast(`Relay 403/blocked — playing built-in synth for ${station.name}`);
+        showToast(`Streams blocked — playing built-in synth for ${station.name}`);
       }
       syncRadioUI();
     }
@@ -1544,18 +1571,22 @@
       syncRadioUI();
     });
 
-    radioAudio.addEventListener('error', () => {
+    radioAudio.addEventListener('error', async () => {
       const station = RADIO_STATIONS[radioState.index];
-      if (radioState.playing && radioUrlIdx + 1 < station.urls.length) {
+      if (!radioState.playing || radioSwitchingRelay) return;
+      if (radioUrlIdx + 1 >= station.urls.length && !station.fetchedBackup) {
+        station.fetchedBackup = true;
+        const backups = await fetchRadioBrowserBackup(station.tag);
+        station.urls = [...new Set([...station.urls, ...backups])];
+      }
+      if (radioUrlIdx + 1 < station.urls.length) {
         radioUrlIdx += 1;
         playRadioStation(false);
         return;
       }
-      if (radioState.playing && !radioSwitchingRelay) {
-        startRadioSynth(station);
-        syncRadioUI();
-        showToast(`Stream blocked — built-in synth fallback for ${station.name}`);
-      }
+      startRadioSynth(station);
+      syncRadioUI();
+      showToast(`Stream blocked — built-in synth fallback for ${station.name}`);
     });
 
     syncSfxUI();
