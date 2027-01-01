@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0d14" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>JellyBro — Global Top 25</title>
   <style>
     :root {
@@ -205,7 +205,7 @@
       font-size: 0.74rem;
       font-weight: 600;
       color: #bae6fd;
-      max-width: 132px;
+      max-width: 152px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1330,13 +1330,41 @@
 
     const RADIO_KEY = 'jellybro_radio_v1';
     const RADIO_STATIONS = [
-      { name: 'Metal Detector (Metal)', url: 'https://ice6.somafm.com/metal-128-mp3' },
-      { name: 'Fluid (Hip-Hop / Rap)',  url: 'https://ice2.somafm.com/fluid-128-mp3' },
-      { name: 'Groove Salad (Chill)',   url: 'https://ice2.somafm.com/groovesalad-128-mp3' },
-      { name: 'Drone Zone (Ambient)',   url: 'https://ice2.somafm.com/dronezone-128-mp3' },
-      { name: 'Vaporwaves (Synth)',     url: 'https://ice2.somafm.com/vaporwaves-128-mp3' },
-      { name: 'Space Station (Sci-Fi)', url: 'https://ice2.somafm.com/spacestation-128-mp3' },
-      { name: 'Def Con (Electronic)',   url: 'https://ice2.somafm.com/defcon-128-mp3' }
+      {
+        name: 'Metal Detector (Metal)',
+        urls: ['https://ice4.somafm.com/metal-128-mp3', 'https://ice2.somafm.com/metal-128-mp3', 'https://ice6.somafm.com/metal-128-mp3'],
+        synthNotes: [110, 146.83, 164.81, 220]
+      },
+      {
+        name: 'Fluid (Hip-Hop / Rap)',
+        urls: ['https://ice4.somafm.com/fluid-128-mp3', 'https://ice2.somafm.com/fluid-128-mp3', 'https://ice6.somafm.com/fluid-128-mp3'],
+        synthNotes: [130.81, 155.56, 196.0, 233.08]
+      },
+      {
+        name: 'Groove Salad (Chill)',
+        urls: ['https://ice4.somafm.com/groovesalad-128-mp3', 'https://ice2.somafm.com/groovesalad-128-mp3', 'https://ice6.somafm.com/groovesalad-128-mp3'],
+        synthNotes: [174.61, 220.0, 261.63, 329.63]
+      },
+      {
+        name: 'Drone Zone (Ambient)',
+        urls: ['https://ice4.somafm.com/dronezone-128-mp3', 'https://ice2.somafm.com/dronezone-128-mp3', 'https://ice6.somafm.com/dronezone-128-mp3'],
+        synthNotes: [98.0, 146.83, 196.0, 293.66]
+      },
+      {
+        name: 'Vaporwaves (Synth)',
+        urls: ['https://ice4.somafm.com/vaporwaves-128-mp3', 'https://ice2.somafm.com/vaporwaves-128-mp3', 'https://ice6.somafm.com/vaporwaves-128-mp3'],
+        synthNotes: [196.0, 246.94, 293.66, 392.0]
+      },
+      {
+        name: 'Space Station (Sci-Fi)',
+        urls: ['https://ice4.somafm.com/spacestation-128-mp3', 'https://ice2.somafm.com/spacestation-128-mp3', 'https://ice6.somafm.com/spacestation-128-mp3'],
+        synthNotes: [146.83, 220.0, 277.18, 329.63]
+      },
+      {
+        name: 'Def Con (Electronic)',
+        urls: ['https://ice4.somafm.com/defcon-128-mp3', 'https://ice2.somafm.com/defcon-128-mp3', 'https://ice6.somafm.com/defcon-128-mp3'],
+        synthNotes: [123.47, 185.0, 246.94, 311.13]
+      }
     ];
 
     const radioPrevBtn = document.getElementById('radioPrevBtn');
@@ -1348,6 +1376,14 @@
 
     const radioAudio = new Audio();
     radioAudio.preload = 'none';
+
+    let synthGain = null;
+    let synthOscA = null;
+    let synthOscB = null;
+    let synthTimer = null;
+    let radioSynthActive = false;
+    let radioUrlIdx = 0;
+    let radioSwitchingRelay = false;
 
     function loadRadioPrefs() {
       try {
@@ -1374,56 +1410,124 @@
       } catch (_) {}
     }
 
+    function applyRadioGain() {
+      const targetVol = !radioState.muted ? radioState.volume : 0;
+      radioAudio.volume = targetVol;
+      if (synthGain && audioCtx) {
+        synthGain.gain.setTargetAtTime(targetVol * 0.12, audioCtx.currentTime, 0.05);
+      }
+    }
+
+    function startRadioSynth(station) {
+      try {
+        const ctxA = ensureAudioCtx();
+        stopRadioSynth();
+        const filter = ctxA.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 950;
+        synthGain = ctxA.createGain();
+        synthGain.gain.value = (!radioState.muted ? radioState.volume : 0) * 0.12;
+
+        synthOscA = ctxA.createOscillator();
+        synthOscB = ctxA.createOscillator();
+        synthOscA.type = 'triangle';
+        synthOscB.type = 'sine';
+
+        const notes = station.synthNotes || [146.83, 220];
+        synthOscA.frequency.value = notes[0];
+        synthOscB.frequency.value = notes[1] * 0.5;
+
+        synthOscA.connect(filter);
+        synthOscB.connect(filter);
+        filter.connect(synthGain);
+        synthGain.connect(ctxA.destination);
+
+        synthOscA.start();
+        synthOscB.start();
+        radioSynthActive = true;
+
+        let step = 0;
+        synthTimer = setInterval(() => {
+          if (!radioSynthActive || !synthOscA || !audioCtx) return;
+          step = (step + 1) % notes.length;
+          synthOscA.frequency.setTargetAtTime(notes[step], audioCtx.currentTime, 0.08);
+        }, 650);
+      } catch (_) {}
+    }
+
+    function stopRadioSynth() {
+      radioSynthActive = false;
+      clearInterval(synthTimer);
+      synthTimer = null;
+      try { synthOscA?.stop(); synthOscB?.stop(); } catch (_) {}
+      synthOscA = null;
+      synthOscB = null;
+      synthGain = null;
+    }
+
     function syncRadioUI() {
       const station = RADIO_STATIONS[radioState.index];
-      radioStationName.textContent = station.name;
-      radioStationName.title = station.name;
+      const suffix = radioSynthActive ? ' [Synth]' : '';
+      radioStationName.textContent = `${station.name}${suffix}`;
+      radioStationName.title = `${station.name}${suffix}`;
       radioPlayBtn.textContent = radioState.playing ? '⏸ Radio' : '▶ Radio';
       radioPlayBtn.classList.toggle('active', radioState.playing);
       radioVolSlider.value = radioState.volume;
       radioMuteBtn.textContent = (radioState.muted || radioState.volume === 0) ? '🔇' : '🔊';
-      radioAudio.volume = !radioState.muted ? radioState.volume : 0;
+      applyRadioGain();
     }
 
-    async function playRadioStation() {
+    async function playRadioStation(resetRelay = true) {
       const station = RADIO_STATIONS[radioState.index];
-      if (radioAudio.src !== station.url) {
-        radioAudio.src = station.url;
-        radioAudio.load();
-      }
-      radioAudio.volume = !radioState.muted ? radioState.volume : 0;
+      if (resetRelay) radioUrlIdx = 0;
+      stopRadioSynth();
+
+      const targetUrl = station.urls[radioUrlIdx] || station.urls[0];
+      radioSwitchingRelay = true;
+      radioAudio.src = targetUrl;
+      radioAudio.load();
+      applyRadioGain();
+
       try {
         await radioAudio.play();
         radioState.playing = true;
-      } catch (err) {
-        radioState.playing = false;
-        showToast('Radio blocked or offline — tap Play again.');
+        radioSwitchingRelay = false;
+      } catch (_) {
+        radioSwitchingRelay = false;
+        if (radioUrlIdx + 1 < station.urls.length) {
+          radioUrlIdx += 1;
+          return playRadioStation(false);
+        }
+        radioState.playing = true;
+        startRadioSynth(station);
+        showToast(`Relay 403/blocked — playing built-in synth for ${station.name}`);
       }
       syncRadioUI();
     }
 
     function pauseRadio() {
       radioAudio.pause();
+      stopRadioSynth();
       radioState.playing = false;
       syncRadioUI();
     }
 
     radioPlayBtn.addEventListener('click', () => {
       if (radioState.playing) pauseRadio();
-      else playRadioStation();
+      else playRadioStation(true);
     });
 
     radioPrevBtn.addEventListener('click', () => {
       radioState.index = (radioState.index - 1 + RADIO_STATIONS.length) % RADIO_STATIONS.length;
       saveRadioPrefs();
-      if (radioState.playing) playRadioStation();
+      if (radioState.playing) playRadioStation(true);
       else syncRadioUI();
     });
 
     radioNextBtn.addEventListener('click', () => {
       radioState.index = (radioState.index + 1) % RADIO_STATIONS.length;
       saveRadioPrefs();
-      if (radioState.playing) playRadioStation();
+      if (radioState.playing) playRadioStation(true);
       else syncRadioUI();
     });
 
@@ -1441,9 +1545,16 @@
     });
 
     radioAudio.addEventListener('error', () => {
-      if (radioState.playing) {
-        showToast(`Stream error on ${RADIO_STATIONS[radioState.index].name}`);
-        pauseRadio();
+      const station = RADIO_STATIONS[radioState.index];
+      if (radioState.playing && radioUrlIdx + 1 < station.urls.length) {
+        radioUrlIdx += 1;
+        playRadioStation(false);
+        return;
+      }
+      if (radioState.playing && !radioSwitchingRelay) {
+        startRadioSynth(station);
+        syncRadioUI();
+        showToast(`Stream blocked — built-in synth fallback for ${station.name}`);
       }
     });
 
