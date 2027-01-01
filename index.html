@@ -1347,7 +1347,6 @@
     const radioVolSlider = document.getElementById('radioVolSlider');
 
     const radioAudio = new Audio();
-    radioAudio.crossOrigin = 'anonymous';
     radioAudio.preload = 'none';
 
     function loadRadioPrefs() {
@@ -1388,7 +1387,10 @@
 
     async function playRadioStation() {
       const station = RADIO_STATIONS[radioState.index];
-      if (radioAudio.src !== station.url) radioAudio.src = station.url;
+      if (radioAudio.src !== station.url) {
+        radioAudio.src = station.url;
+        radioAudio.load();
+      }
       radioAudio.volume = !radioState.muted ? radioState.volume : 0;
       try {
         await radioAudio.play();
@@ -2361,7 +2363,6 @@
             }
           }
 
-          // Autonomous "mind of their own" behavior
           isl.aiTimer--;
           if (isl.aiTimer <= 0) {
             isl.aiTimer = 65 + Math.floor(Math.random() * 140);
@@ -2445,7 +2446,6 @@
             dentIsland(isl, hopA + Math.PI, 8);
           }
 
-          // Always-on slight hoop magnet pull (stacks with powerups & perks)
           const totalPull = BASE_HOOP_MAGNET_PULL + (magnetActive ? 0.28 : 0) + perks.magnetPull + acc.magnetPullBonus;
           if (totalPull > 0) {
             const dx = state.hoop.x - isl.x, dy = state.hoop.y - isl.y, dist = Math.hypot(dx, dy) || 1;
