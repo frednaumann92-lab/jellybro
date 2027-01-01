@@ -1187,7 +1187,7 @@
       pulseEnergy: 0,
       nextOrbSpawn: 0,
       activePowerups: {},
-      hoop: { x: 0, y: 0, r: 58, angle: 0, flash: 0 }
+      hoop: { x: 0, y: 0, r: 46, angle: 0, flash: 0 }
     };
 
     let boardEntries = [];
@@ -1242,7 +1242,7 @@
       return audioCtx;
     }
 
-    function playBloop(speed = 5, radius = 56, type = 'sine') {
+    function playBloop(speed = 5, radius = 44, type = 'sine') {
       if (!state.soundEnabled || state.sfxVolume <= 0) return;
       try {
         const ctxA = ensureAudioCtx();
@@ -1950,16 +1950,16 @@
         const dx = state.hoop.x - b.x;
         const dy = state.hoop.y - b.y;
         const dist = Math.hypot(dx, dy) || 1;
-        const minClear = state.hoop.r + b.r + 24;
+        const minClear = state.hoop.r + b.r + 22;
         if (dist < minClear) {
-          state.hoop.x = Math.min(state.width - 110, Math.max(110, b.x + (dx / dist) * minClear));
-          state.hoop.y = Math.min(state.height - 110, Math.max(110, b.y + (dy / dist) * minClear));
+          state.hoop.x = Math.min(state.width - 96, Math.max(96, b.x + (dx / dist) * minClear));
+          state.hoop.y = Math.min(state.height - 96, Math.max(96, b.y + (dy / dist) * minClear));
         }
       }
     }
 
     function placeHoop(initial = false) {
-      const pad = 130;
+      const pad = 110;
       if (initial) {
         state.hoop.x = state.width * 0.72;
         state.hoop.y = state.height * 0.48;
@@ -1975,7 +1975,7 @@
         const minGap = state.bumpers.length
           ? Math.min(...state.bumpers.map(b => Math.hypot(cx - b.x, cy - b.y) - (b.r + state.hoop.r)))
           : Infinity;
-        if (minGap >= 28) { bestX = cx; bestY = cy; break; }
+        if (minGap >= 24) { bestX = cx; bestY = cy; break; }
         if (minGap > bestGap) { bestGap = minGap; bestX = cx; bestY = cy; }
       }
       state.hoop.x = bestX;
@@ -1985,13 +1985,13 @@
     function spawnPowerupOrb() {
       const keys = Object.keys(POWERUPS);
       const type = keys[Math.floor(Math.random() * keys.length)];
-      const pad = 140;
+      const pad = 120;
       const x = pad + Math.random() * Math.max(100, state.width - pad * 2);
       const y = pad + Math.random() * Math.max(100, state.height - pad * 2);
-      state.orbs.push({ type, x, y, r: 22, pulse: Math.random() * Math.PI * 2, life: 14000, born: performance.now() });
+      state.orbs.push({ type, x, y, r: 18, pulse: Math.random() * Math.PI * 2, life: 14000, born: performance.now() });
     }
 
-    function createIsland(x, y, radius = 64) {
+    function createIsland(x, y, radius = 44) {
       const nodeCount = 18;
       const personalities = ['chaser', 'brawler', 'curious', 'hyper', 'goofy'];
       const nodes = Array.from({ length: nodeCount }, (_, i) => {
@@ -2027,20 +2027,20 @@
       state.popups.push({ x, y, vy: -1.35, text, color, life: 1, decay: 0.022 });
     }
 
-    function addRipple(x, y, maxR = 150) {
+    function addRipple(x, y, maxR = 130) {
       state.ripples.push({ x, y, r: 10, maxR, alpha: 0.75 });
       state.pulseEnergy = Math.min(1, state.pulseEnergy + 0.35);
     }
-    function addDecal(x, y) { state.decals.push({ x, y, r: 16, alpha: 0.45 }); if (state.decals.length > 24) state.decals.shift(); }
+    function addDecal(x, y) { state.decals.push({ x, y, r: 13, alpha: 0.45 }); if (state.decals.length > 24) state.decals.shift(); }
 
     function initWorld() {
       state.islands = [
-        createIsland(state.width * 0.36, state.height * 0.54, 64),
-        createIsland(state.width * 0.48, state.height * 0.50, 56)
+        createIsland(state.width * 0.36, state.height * 0.54, 44),
+        createIsland(state.width * 0.48, state.height * 0.50, 38)
       ];
       state.bumpers = [
-        { x: state.width * 0.52, y: state.height * 0.26, r: 28, pulse: 0 },
-        { x: state.width * 0.54, y: state.height * 0.76, r: 28, pulse: 0 }
+        { x: state.width * 0.52, y: state.height * 0.26, r: 22, pulse: 0 },
+        { x: state.width * 0.54, y: state.height * 0.76, r: 22, pulse: 0 }
       ];
       state.particles = [];
       state.popups = [];
@@ -2082,8 +2082,8 @@
     }
 
     function drawFingerHand(ctx, r, side, slapSwing) {
-      const palmW = Math.max(8.5, r * 0.22);
-      const palmH = Math.max(7, r * 0.17);
+      const palmW = Math.max(7.2, r * 0.22);
+      const palmH = Math.max(5.8, r * 0.17);
       const fingerLen = palmW * (0.62 + slapSwing * 0.22);
 
       ctx.beginPath();
@@ -2130,7 +2130,7 @@
         ctx.moveTo(isl.x + Math.cos(baseAngle) * r * 0.72, isl.y + Math.sin(baseAngle) * r * 0.72);
         ctx.lineTo(hx - Math.cos(baseAngle) * r * 0.08, hy - Math.sin(baseAngle) * r * 0.08);
         ctx.strokeStyle = `rgba(${preset.glow}, 0.78)`;
-        ctx.lineWidth = Math.max(4.5, r * 0.13);
+        ctx.lineWidth = Math.max(3.8, r * 0.13);
         ctx.lineCap = 'round';
         ctx.stroke();
 
@@ -2138,10 +2138,10 @@
         ctx.translate(hx, hy);
         ctx.rotate(baseAngle);
         ctx.shadowColor = `rgba(${preset.glow}, 0.58)`;
-        ctx.shadowBlur = slapSwing > 0.1 ? 16 : 8;
+        ctx.shadowBlur = slapSwing > 0.1 ? 14 : 7;
         ctx.fillStyle = slapSwing > 0.1 ? '#ffffff' : preset.hi;
         ctx.strokeStyle = preset.deep;
-        ctx.lineWidth = 2.1;
+        ctx.lineWidth = 2;
         ctx.lineJoin = 'round';
         drawFingerHand(ctx, r, side, slapSwing);
         ctx.restore();
@@ -2183,7 +2183,7 @@
           ctx.save();
           ctx.translate(isl.x + side * eyeSpread, isl.y + eyeY - eyeR * 1.35);
           ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = Math.max(2.2, r * 0.048);
+          ctx.lineWidth = Math.max(2, r * 0.048);
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(-eyeR * 0.7, side * 0.12 * r);
@@ -2199,7 +2199,7 @@
       ctx.save();
       ctx.translate(isl.x, mouthY);
       ctx.strokeStyle = '#090d16';
-      ctx.lineWidth = Math.max(2.6, r * 0.06);
+      ctx.lineWidth = Math.max(2.2, r * 0.06);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
@@ -2306,9 +2306,9 @@
           const dist = Math.hypot(dx, dy) || 1;
           isl.vx += (dx / dist) * 6.5;
           isl.vy += (dy / dist) * 6.5;
-          addRipple(isl.x, isl.y, 130);
+          addRipple(isl.x, isl.y, 115);
         }
-        playBloop(10, 40, 'sine');
+        playBloop(10, 36, 'sine');
       }
 
       if (acc.photosynthRate > 0 && now - state.lastPhotosynthTime >= 2000) {
@@ -2499,7 +2499,7 @@
         }
 
         if (hitWall && acc.shieldWall) {
-          addRipple(isl.x, isl.y, 125);
+          addRipple(isl.x, isl.y, 110);
           for (const node of isl.nodes) node.vr *= 0.55;
         }
 
@@ -2511,7 +2511,7 @@
             const bounce = Math.max(9, Math.hypot(isl.vx, isl.vy) * 1.15) * (1 + acc.bumperBounceMult) * (overdriveActive ? 1.2 : 1);
             isl.vx = nx * bounce; isl.vy = ny * bounce;
             b.pulse = 1;
-            addRipple(b.x, b.y, acc.hellfireShockwave ? 190 : 110);
+            addRipple(b.x, b.y, acc.hellfireShockwave ? 170 : 95);
             spawnParticles(b.x + nx * b.r, b.y + ny * b.r, acc.hellfireShockwave ? 18 : 10, acc.hellfireShockwave ? 1.5 : 1.1, acc.hellfireShockwave ? '#ef4444' : null);
             dentIsland(isl, Math.atan2(-ny, -nx), 24);
             playBloop(bounce, isl.radius, 'sine');
@@ -2530,16 +2530,16 @@
             isl.mouthMood = 'grin';
             isl.mouthTimer = 42;
             state.orbs.splice(i, 1);
-            addRipple(orb.x, orb.y, 130);
+            addRipple(orb.x, orb.y, 115);
             spawnParticles(orb.x, orb.y, 16, 1.25, spec.color);
-            playBloop(15, 28, 'sine');
+            playBloop(15, 24, 'sine');
             showToast(`Powerup: ${spec.label} (+${orbPts} pts)!`);
             updateScoreHud();
           }
         }
 
         const speed = Math.hypot(isl.vx, isl.vy);
-        const hoopHitRadius = state.hoop.r * 0.72 + acc.hoopRadiusBonus + (jumboActive ? 14 : 0);
+        const hoopHitRadius = state.hoop.r * 0.78 + acc.hoopRadiusBonus + (jumboActive ? 12 : 0);
         if (Math.hypot(isl.x - state.hoop.x, isl.y - state.hoop.y) < hoopHitRadius && isl.scoredCooldown === 0 && speed > 2.2) {
           const overtimeBonus = Math.min(4000, Math.max(0, state.combo - 1) * acc.overtimePerComboMs);
           const windowMs = (perks.comboWindowMs * (1 + acc.comboWindowMult)) + overtimeBonus;
@@ -2568,7 +2568,7 @@
           isl.mouthMood = 'slap';
           isl.mouthTimer = 46;
           state.hoop.flash = 1;
-          addRipple(state.hoop.x, state.hoop.y, acc.bassDropShockwave ? 290 : 210);
+          addRipple(state.hoop.x, state.hoop.y, acc.bassDropShockwave ? 260 : 185);
           spawnParticles(state.hoop.x, state.hoop.y, 22, 1.4);
 
           if (acc.bassDropShockwave) {
@@ -2582,7 +2582,7 @@
             }
           }
 
-          playBloop(14, 34, 'sine');
+          playBloop(14, 30, 'sine');
           updateScoreHud();
           placeHoop(false);
         }
@@ -2608,7 +2608,7 @@
           const dx = b.x - a.x;
           const dy = b.y - a.y;
           const dist = Math.hypot(dx, dy) || 1;
-          const slapRange = a.radius + b.radius + 36;
+          const slapRange = a.radius + b.radius + 26;
           if (dist < slapRange && a.slapCooldown === 0 && b.slapCooldown === 0) {
             const nx = dx / dist;
             const ny = dy / dist;
@@ -2638,9 +2638,9 @@
             const midX = (a.x + b.x) * 0.5;
             const midY = (a.y + b.y) * 0.5;
             const quote = SLAP_QUOTES[Math.floor(Math.random() * SLAP_QUOTES.length)];
-            addRipple(midX, midY, 95);
+            addRipple(midX, midY, 85);
             spawnParticles(midX, midY, 12, 1.15, '#fef08a');
-            spawnPopup(midX, midY - 24, quote, '#fde047');
+            spawnPopup(midX, midY - 22, quote, '#fde047');
             playDoh();
 
             const slapPts = 25 * (doubleActive ? 2 : 1);
@@ -2699,39 +2699,39 @@
       ctx.translate(h.x, h.y);
       ctx.rotate(-h.angle * 0.65);
       ctx.beginPath();
-      ctx.arc(0, 0, h.r + 14 + state.pulseEnergy * 8, 0, Math.PI * 2);
+      ctx.arc(0, 0, h.r + 12 + state.pulseEnergy * 7, 0, Math.PI * 2);
       ctx.strokeStyle = `rgba(${p.glow}, ${0.16 + Math.min(0.4, state.combo * 0.05)})`;
       ctx.lineWidth = 2;
-      ctx.setLineDash([6, 14]);
+      ctx.setLineDash([6, 12]);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.rotate(h.angle * 1.65);
       ctx.beginPath();
       ctx.arc(0, 0, h.r, 0, Math.PI * 2);
       ctx.strokeStyle = h.flash > 0.05 ? `rgba(255,255,255,${0.4 + h.flash * 0.6})` : `rgba(${p.glow}, 0.85)`;
-      ctx.lineWidth = 5 + h.flash * 8;
-      ctx.setLineDash([14, 10]);
+      ctx.lineWidth = 4.5 + h.flash * 7;
+      ctx.setLineDash([12, 9]);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
 
       for (const orb of state.orbs) {
         const spec = POWERUPS[orb.type];
-        const bob = Math.sin(orb.pulse) * 4;
+        const bob = Math.sin(orb.pulse) * 3.5;
         ctx.save();
         ctx.translate(orb.x, orb.y + bob);
         ctx.shadowColor = spec.color;
-        ctx.shadowBlur = 20;
+        ctx.shadowBlur = 18;
         ctx.beginPath();
         ctx.arc(0, 0, orb.r, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
         ctx.fill();
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 2.6;
         ctx.strokeStyle = spec.color;
         ctx.stroke();
         ctx.shadowBlur = 0;
         ctx.fillStyle = spec.color;
-        ctx.font = '800 9px system-ui, sans-serif';
+        ctx.font = '800 8px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(spec.short, 0, 0.5);
@@ -2740,9 +2740,9 @@
 
       for (const b of state.bumpers) {
         const isDragged = state.pointer.dragBumper === b;
-        ctx.beginPath(); ctx.arc(b.x, b.y, b.r + b.pulse * 9 + (isDragged ? 4 : 0), 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r + b.pulse * 8 + (isDragged ? 3 : 0), 0, Math.PI * 2);
         ctx.fillStyle = isDragged ? 'rgba(51,65,85,0.96)' : 'rgba(30,41,59,0.9)'; ctx.fill();
-        ctx.lineWidth = isDragged ? 4.5 : 3.5; ctx.strokeStyle = b.pulse > 0.1 || isDragged ? '#ffffff' : `rgba(${p.glow}, 0.92)`; ctx.stroke();
+        ctx.lineWidth = isDragged ? 4 : 3; ctx.strokeStyle = b.pulse > 0.1 || isDragged ? '#ffffff' : `rgba(${p.glow}, 0.92)`; ctx.stroke();
       }
 
       for (const isl of state.islands) {
@@ -2755,8 +2755,8 @@
           ctx.beginPath();
           ctx.arc(isl.x, isl.y, isl.radius * 1.24, 0, Math.PI * 2);
           ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
-          ctx.lineWidth = 3;
-          ctx.setLineDash([8, 6]);
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([7, 5]);
           ctx.stroke();
           ctx.restore();
         }
@@ -2770,7 +2770,7 @@
         ctx.closePath();
         const grad = ctx.createRadialGradient(isl.x - isl.radius * 0.35, isl.y - isl.radius * 0.35, isl.radius * 0.1, isl.x, isl.y, isl.radius * 1.35);
         grad.addColorStop(0, p.hi); grad.addColorStop(0.32, p.core); grad.addColorStop(1, p.deep);
-        ctx.save(); ctx.shadowColor = `rgba(${p.glow}, 0.62)`; ctx.shadowBlur = 34 + state.pulseEnergy * 12; ctx.fillStyle = grad; ctx.fill(); ctx.restore();
+        ctx.save(); ctx.shadowColor = `rgba(${p.glow}, 0.62)`; ctx.shadowBlur = 28 + state.pulseEnergy * 10; ctx.fillStyle = grad; ctx.fill(); ctx.restore();
 
         const lookAngle = isl.lookTarget
           ? Math.atan2(isl.lookTarget.y - isl.y, isl.lookTarget.x - isl.x)
@@ -2793,7 +2793,7 @@
       for (const pop of state.popups) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, pop.life);
-        ctx.font = '900 18px system-ui, sans-serif';
+        ctx.font = '900 17px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.lineWidth = 4;
@@ -2842,7 +2842,7 @@
         if (bumperHit) {
           state.bumpers = state.bumpers.filter(b => b !== bumperHit);
         } else if (spendBankedPoints(ECONOMY_COSTS.bumper, 'Bumper')) {
-          state.bumpers.push({ x, y, r: 28, pulse: 1 });
+          state.bumpers.push({ x, y, r: 22, pulse: 1 });
           showToast(`Dropped Bumper (-${ECONOMY_COSTS.bumper} pts)!`);
         }
         return;
@@ -2850,7 +2850,7 @@
 
       if (state.dropBumperNext || e.shiftKey) {
         if (spendBankedPoints(ECONOMY_COSTS.bumper, 'Bumper')) {
-          state.bumpers.push({ x, y, r: 28, pulse: 1 });
+          state.bumpers.push({ x, y, r: 22, pulse: 1 });
           showToast(`Dropped Bumper (-${ECONOMY_COSTS.bumper} pts)!`);
         }
         state.dropBumperNext = false;
@@ -2948,7 +2948,7 @@
       state.islands.push(createIsland(
         120 + Math.random() * Math.max(100, state.width - 240),
         140 + Math.random() * Math.max(100, state.height - 280),
-        44 + Math.random() * 22
+        32 + Math.random() * 14
       ));
       showToast(`Bought another JellyBro (-${cost} pts)!`);
       syncWalletHud();
